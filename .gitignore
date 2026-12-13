@@ -5,3 +5,5 @@ test-results/
 .DS_Store
 .vercel/
 ui-audit/
+.vercel
+.env.local
