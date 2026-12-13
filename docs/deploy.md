@@ -27,10 +27,14 @@ The workflow runs unit tests, builds with the Pages URL, runs Chromium tests, an
 external links before deploying `dist/`. It then compares the live HTML and entry script
 against the verified build.
 
-1. Merge the changes to release into `main`, then run `$release <version>` from a clean
-   checkout of `main`. The release pushes a `v<version>` tag and creates the GitHub Release.
-2. Follow the Pages run for that tag in Actions. For a manual deployment of `main`, run
+1. **Start:** merge `develop` into `main` (`--no-ff`, in a checkout that holds `main`), run the
+   unit tests on the result, and push `main`.
+2. Run `$release <version>` from a clean checkout of `main`. The release pushes a
+   `v<version>` tag and creates the GitHub Release.
+3. Follow the Pages run for that tag in Actions. For a manual deployment of `main`, run
    `gh workflow run deploy-pages.yml --ref main -f platform=github-pages`.
+4. **Finish:** once published, merge `main` into `develop` and push `develop`, so the release
+   and changelog commits are not left only on `main`.
 
 Roll back: revert the bad commit on the deployed branch and run the workflow again. Take the
 site down: Settings → Pages → Unpublish, or `gh api -X DELETE 'repos/{owner}/{repo}/pages'`.
