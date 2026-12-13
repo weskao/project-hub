@@ -162,13 +162,79 @@
       "bytes": 123400,
       "method": "4:3 reframing of new landscape artwork",
       "source": "skyline"
+    },
+    {
+      "project": "ui",
+      "variant": "tab-all",
+      "path": "public/images/ui/tab-all.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4822,
+      "method": "AI artwork",
+      "source": "docs/designs/ice-blue/sources/ui/tab-all.png"
+    },
+    {
+      "project": "ui",
+      "variant": "tab-games",
+      "path": "public/images/ui/tab-games.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4088,
+      "method": "AI artwork",
+      "source": "docs/designs/ice-blue/sources/ui/tab-games.png"
+    },
+    {
+      "project": "ui",
+      "variant": "tab-profile",
+      "path": "public/images/ui/tab-profile.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 3614,
+      "method": "AI artwork",
+      "source": "docs/designs/ice-blue/sources/ui/tab-profile.png"
+    },
+    {
+      "project": "ui",
+      "variant": "tab-other",
+      "path": "public/images/ui/tab-other.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 3454,
+      "method": "AI artwork",
+      "source": "docs/designs/ice-blue/sources/ui/tab-other.png"
+    },
+    {
+      "project": "ui",
+      "variant": "ui-music",
+      "path": "public/images/ui/ui-music.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 3232,
+      "method": "AI artwork",
+      "source": "docs/designs/ice-blue/sources/ui/ui-music.png"
+    },
+    {
+      "project": "ui",
+      "variant": "ui-sound",
+      "path": "public/images/ui/ui-sound.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4716,
+      "method": "AI artwork",
+      "source": "docs/designs/ice-blue/sources/ui/ui-sound.png"
     }
   ],
   "generated_art_prompts": {
     "skyline-desktop": "Text-free 16:9 cinematic race art, reference white silver car with warm amber headlights, futuristic twilight skyline, cherry blossoms, cool blue rim light, car right-center and darker left area.",
     "skyline-mobile": "Text-free 4:5 recomposition of same futuristic car, whole car in lower center and rising city backdrop, gold and cool blue rim lighting, dark lower area.",
     "eclipse-desktop": "Text-free 16:9 dark fantasy trio, silver-haired knight in ornate plate armor and navy fabric, green ranger and violet mage, visible faces and dungeon, cooler rim lighting, darker left area.",
-    "eclipse-mobile": "Text-free 4:5 hero trio recomposed knight forward, ranger and mage flanking, clear faces, carved stone temple, violet magic and subtle blue edge lighting."
+    "eclipse-mobile": "Text-free 4:5 hero trio recomposed knight forward, ranger and mage flanking, clear faces, carved stone temple, violet magic and subtle blue edge lighting.",
+    "tab-all": "One square raster UI icon. A 2×2 grid of four identical rounded tiles with clean, even gaps, meaning all projects. Sci-fi game-HUD style with clean, bold, mostly filled geometric shapes and consistent stroke weight. Luminous ice-blue around #8fd3ff, a slightly deeper blue shade, and a small white highlight. Front-on, with a very subtle soft glow. Center the whole symbol with about 12% empty padding on a truly transparent background. Keep the silhouette immediately readable at 22–28 px on dark navy. No text, letters, scene, frame, or drop shadow plate.",
+    "tab-games": "One square raster UI icon. A front-facing game controller with a bold silhouette, simple D-pad and small round buttons. Sci-fi game-HUD style with clean, bold, mostly filled geometric shapes and consistent stroke weight. Luminous ice-blue around #8fd3ff, a slightly deeper blue shade, and a small white highlight. Front-on, with a very subtle soft glow. Center the whole symbol with about 12% empty padding on a truly transparent background. Keep the silhouette immediately readable at 22–28 px on dark navy. No text, letters, scene, frame, or drop shadow plate.",
+    "tab-profile": "One square raster UI icon. A person badge with a generic head-and-shoulders silhouette inside a simple, rounded ID card. No real face. Sci-fi game-HUD style with clean, bold, mostly filled geometric shapes and consistent stroke weight. Luminous ice-blue around #8fd3ff, a slightly deeper blue shade, and a small white highlight. Front-on, with a very subtle soft glow. Center the whole symbol with about 12% empty padding on a truly transparent background. Keep the silhouette immediately readable at 22–28 px on dark navy. No text, letters, scene, frame, or drop shadow plate.",
+    "tab-other": "One square raster UI icon. A simple stack of two or three slightly offset layered cards, meaning other projects. Sci-fi game-HUD style with clean, bold, mostly filled geometric shapes and consistent stroke weight. Luminous ice-blue around #8fd3ff, a slightly deeper blue shade, and a small white highlight. Front-on, with a very subtle soft glow. Center the whole symbol with about 12% empty padding on a truly transparent background. Keep the silhouette immediately readable at 22–28 px on dark navy. No text, letters, scene, frame, or drop shadow plate.",
+    "ui-music": "One square raster UI icon. A single bold eighth note with a rounded oval notehead and a simple flag. Sci-fi game-HUD style with clean, bold, mostly filled geometric shapes and consistent stroke weight. Luminous ice-blue around #8fd3ff, a slightly deeper blue shade, and a small white highlight. Front-on, with a very subtle soft glow. Center the whole symbol with about 12% empty padding on a truly transparent background. Keep the silhouette immediately readable at 22–28 px on dark navy. No text, letters, scene, frame, or drop shadow plate.",
+    "ui-sound": "One square raster UI icon. A right-facing speaker cone with two bold curved sound waves. Sci-fi game-HUD style with clean, bold, mostly filled geometric shapes and consistent stroke weight. Luminous ice-blue around #8fd3ff, a slightly deeper blue shade, and a small white highlight. Front-on, with a very subtle soft glow. Center the whole symbol with about 12% empty padding on a truly transparent background. Keep the silhouette immediately readable at 22–28 px on dark navy. No text, letters, scene, frame, or drop shadow plate."
   },
   "preview": "docs/designs/ice-blue/prototype.html",
   "note": "AI-generated game marketing artwork; source-derived profile/election screenshots. Review hero/car variations before publishing. No SVG."
