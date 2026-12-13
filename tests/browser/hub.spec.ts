@@ -84,10 +84,11 @@ test('search, category filtering and empty reset work', async ({ page }) => {
 
 test('every link, button and field is a touch target of at least 44px', async ({ page }) => {
   await page.goto('/')
+  await settled(page)
   const small = await page.locator('a[href], button, input').evaluateAll(elements => elements
     .filter(el => el.getClientRects().length > 0 && !el.classList.contains('skip-link'))
     .map(el => ({ el: el.className || el.tagName, box: el.getBoundingClientRect() }))
-    .filter(({ box }) => box.width < 43.5 || box.height < 43.5)
+    .filter(({ box }) => box.width < 44 || box.height < 44)
     .map(({ el, box }) => `${el} ${box.width}x${box.height}`))
   expect(small).toEqual([])
 })
@@ -338,4 +339,19 @@ test('tab icons reserve their space while loading, so the row never reflows', as
   release()
   await expect(tabs.first().locator('.hud-icon')).toBeVisible()
   expect(await widths()).toEqual(before)
+})
+
+test('a lone card outside games fills its row instead of leaving an empty column', async ({ page }) => {
+  await page.goto('/')
+  await settled(page)
+  for (const id of ['profile', 'other']) {
+    const grid = page.locator(`#${id} .cards`)
+    const card = grid.getByRole('article')
+    await expect(card).toHaveCount(1)
+    const [gridWidth, cardWidth] = await Promise.all([
+      grid.evaluate(el => el.clientWidth),
+      card.evaluate(el => el.getBoundingClientRect().width),
+    ])
+    expect(Math.abs(gridWidth - cardWidth)).toBeLessThanOrEqual(1)
+  }
 })
