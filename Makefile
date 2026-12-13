@@ -1,6 +1,6 @@
-# Project Hub command surface. Every target calls an npm script from package.json.
+# Project Hub command surface. Targets call npm scripts from package.json or scripts/*.mjs.
 .DEFAULT_GOAL := dev
-.PHONY: help dev phone build preview test e2e check-links verify build-pages
+.PHONY: help dev phone build preview test e2e audit-ui check-links verify build-pages
 
 help: ## List the available targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -22,6 +22,10 @@ test: ## Run the unit tests (node --test)
 
 e2e: ## Run the Playwright browser tests
 	npm run test:e2e
+
+audit-ui: build ## Audit the built UI for overflow, clipping, overlap, <44px targets
+	node scripts/audit-ui.mjs
+
 
 check-links: ## Check every external link in the config
 	npm run check:links
