@@ -1,8 +1,8 @@
-# WARNING: running this workflow PUBLISHES THE SITE PUBLICLY on GitHub Pages.
-# Run it only on the repository owner's explicit decision. See docs/deploy.md.
-# It is manual-only on purpose; do not add push or schedule triggers.
+# Release tags and manual runs on the default branch publish the site. See docs/deploy.md.
 name: Deploy to GitHub Pages
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name == 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,6 +28,9 @@ jobs:
       - run: npm run build
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: make check-links
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

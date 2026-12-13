@@ -41,10 +41,10 @@ Other. Pure rules live in `src/catalog.ts`.
 - Gate before every commit: `make verify` (unit tests, build, e2e); `make check-links` after
   touching URLs. `make help` lists all targets.
 
-## Privacy
+## Publishing
 
-The repository stays private. Do not deploy, enable Pages or connect Vercel without the
-owner's direction.
+GitHub Pages deploys when the owner runs the release flow. Follow the deployment guide for
+manual deployments or changes to hosting.
 
 ## More
 

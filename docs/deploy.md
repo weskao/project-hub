@@ -1,7 +1,7 @@
 # Deployment
 
-Nothing in this repository deploys by itself. The repository is private; **either route below
-makes the site public**. Run one only after the owner has said so for this release.
+GitHub Pages publishes version tags from the release flow. A maintainer can also deploy the
+default branch manually. Vercel remains available for a separate deployment.
 
 The build is static (`dist/`) with Vite `base: './'`, so the same build works at a domain root
 (Vercel) and under a sub-path (GitHub Pages).
@@ -37,17 +37,14 @@ production deployment. Take the site down: `npx vercel remove <project>` or dele
 
 ## Route B: GitHub Pages
 
-Workflow: `.github/workflows/deploy-pages.yml`, manual (`workflow_dispatch`) only. It runs the
-unit tests, builds, uploads `dist/` and deploys.
+The public site is [Project Hub](https://weskao.github.io/project-hub/). The `github-pages`
+environment allows the `main` branch and `v*` tags. The workflow runs unit tests, builds with
+the Pages URL, runs Chromium tests and checks external links before deploying `dist/`.
 
-1. Enable Pages with GitHub Actions as the source (once): repository Settings → Pages →
-   Source: GitHub Actions, or `gh api -X POST 'repos/{owner}/{repo}/pages' -f build_type=workflow`.
-   Pages for a private repository needs a paid GitHub plan.
-2. Run the workflow from the branch to publish (normally `main`):
-   `gh workflow run deploy-pages.yml --ref main`, then `gh run watch`.
-
-Public: unless the account is on Enterprise Cloud with access control, a Pages site is public
-even though the repository stays private.
+1. Merge the changes to release into `main`, then run `$release <version>` from a clean
+   checkout of `main`. The release pushes a `v<version>` tag and creates the GitHub Release.
+2. Follow the Pages run for that tag in Actions and verify the public URL after it succeeds.
+   For a manual deployment of `main`, run `gh workflow run deploy-pages.yml --ref main`.
 
 Roll back: revert the bad commit on the deployed branch and run the workflow again. Take the
 site down: Settings → Pages → Unpublish, or `gh api -X DELETE 'repos/{owner}/{repo}/pages'`.

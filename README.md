@@ -86,7 +86,7 @@ make verify
 
 ## CI 與部署
 
-GitHub Actions 會在 `develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。專案儲存庫為私人，Vercel 和 GitHub Pages 的部署步驟見 [部署指南](docs/deploy.md)。
+GitHub Actions 會在 `develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。從 `main` 執行 `$release <version>` 後，版本標籤會觸發 [Project Hub](https://weskao.github.io/project-hub/) 的 GitHub Pages 部署。手動部署、Vercel 與回滾步驟見 [部署指南](docs/deploy.md)。
 
 ## 授權與素材
 

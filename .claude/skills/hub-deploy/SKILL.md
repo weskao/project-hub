@@ -5,8 +5,8 @@ description: Publish Project Hub to Vercel or GitHub Pages after the owner confi
 
 # Deploy Project Hub
 
-Deploying makes the site **public**. The repository is private and nothing deploys on its own.
-Full steps and rollback: `docs/deploy.md`.
+GitHub Pages publishes the `v*` tags pushed by `$release` on `main`. Follow the steps below
+for a manual deployment. See `docs/deploy.md` for release and rollback steps.
 
 1. **Pre-flight** on the exact commit to publish; both must pass:
    ```bash
@@ -18,8 +18,7 @@ Full steps and rollback: `docs/deploy.md`.
    for this release. A previous yes does not carry over. No confirmation → stop.
 3. **Deploy** with one route from `docs/deploy.md`:
    - Vercel: `npx vercel --prod` (project linked once with `npx vercel link`).
-   - GitHub Pages: Pages enabled with source "GitHub Actions", then
-     `gh workflow run deploy-pages.yml --ref <branch>` and `gh run watch`.
+   - GitHub Pages: `gh workflow run deploy-pages.yml --ref main`, then `gh run watch`.
 4. **Verify**: open the deployed URL; check the page loads, images and links work, and the
    console has no errors. Report the URL and the commit.
 
