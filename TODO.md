@@ -36,4 +36,40 @@
 - [ ] 擷取實際 Vue 畫面並與本次概念圖逐裝置比較。
 - [ ] 更新 README、版本與 CHANGELOG，維持 private repository；未經授權不部署。
 
+## Phase 4 — Modern Ice Blue 實作補充（平行分流：core / audio / infra / icons）
+
+### 設定檔與可維護性
+- [ ] 所有連結、開關、分頁、作品、音訊設定集中於 `src/config/*.ts`，元件內無寫死網址。
+- [ ] 作品、分頁、次要連結、功能皆有 `enabled` 開關；可顯示作品數為 0 的分頁整個隱藏。
+- [ ] `make check-links` 以未登入身分驗證所有啟用中的對外連結。
+- [ ] i18n（zh-TW、en）與語系切換；長標籤不破版。
+
+### 視覺與動態
+- [ ] 漸層設計：深海軍藍至冰藍多層放射漸層與金屬高光。
+- [ ] 動態背景：約 22 秒環境光漂移、弧形光跡，僅使用 transform / opacity。
+- [ ] 浮水印：低透明度天際線與 WK 字母組合。
+- [ ] 科幻 HUD 風格分頁與按鈕（切角面板、冰藍邊光、選取狀態），全站介面風格一致。
+- [ ] 分頁與音訊圖示（點陣 WebP，缺圖時退回純文字）。
+- [ ] 游標與 hover：封面 1.045× 縮放、邊光與陰影轉場，僅限精確指標裝置。
+- [ ] 點擊動畫：0.96× 按壓回饋、無漣漪、無瀏覽器點按高亮。
+
+### 音訊
+- [ ] 背景音樂（預設關閉、首次開啟才下載、頁面隱藏時暫停）與介面音效（合成），皆可由設定檔開關。
+
+### 響應式與無障礙
+- [ ] 七種參考 viewport 版面、中間寬度、超寬螢幕與 200% 縮放。
+- [ ] 摺疊裝置：viewport-segment 轉軸避讓，不支援時退回一般 RWD。
+- [ ] 無障礙：鍵盤操作、可見焦點、44px 觸控目標、prefers-reduced-motion。
+
+### 效能
+- [ ] 效能量測：圖片實際請求、打包大小、合成層數量、背景分頁停止工作。
+
+### 交付
+- [ ] `make dev` / `make verify` 等指令介面；Vercel 與 GitHub Pages 部署準備（不實際部署）。
+- [ ] 專案 `CLAUDE.md`、`ARCHITECTURE.md`、`DESIGN.md` 與專案 skills。
+- [ ] 視覺比對：`docs/designs/ice-blue/implementation/` 實際截圖與 `comparison.html`，`plan.html` 加上連結。
+- [ ] CI 驗證：工作分支的 GitHub Actions 通過。
+- [ ] 合併至 `develop` 並推送（不合併 `main`、不開 PR、不公開部署）。
+- [ ] 實機驗收：iPhone、Android、摺疊手機、平板（無實機時維持未勾選）。
+
 > 已勾選僅代表素材及 HTML 概念原型完成，不代表 Vue、遠端 CI 或實機驗收完成。
