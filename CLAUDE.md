@@ -14,7 +14,7 @@ Other. Pure rules live in `src/catalog.ts`.
 
 - Add, edit, hide or re-categorise a project or tab → skill `hub-add-project`.
 - Change or switch off music and sound effects → skill `hub-audio`.
-- Publish → skill `hub-deploy` (owner confirmation required).
+- Publish → skill `hub-deploy`. `$release` on `main` publishes to GitHub Pages by default.
 
 ## Assets
 
@@ -43,8 +43,8 @@ Other. Pure rules live in `src/catalog.ts`.
 
 ## Publishing
 
-GitHub Pages deploys when the owner runs the release flow. Follow the deployment guide for
-manual deployments or changes to hosting.
+Publish the site through the release workflow. Manual production deployments and linking a
+Vercel project require the owner's direction.
 
 ## More
 

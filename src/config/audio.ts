@@ -27,6 +27,7 @@ export type SfxName = typeof sfxNames[number]
 
 export interface AudioConfig {
   readonly enabled: boolean
+  readonly outputGain: number
   readonly music: {
     readonly enabled: boolean
     readonly defaultOn: boolean
@@ -51,6 +52,7 @@ export interface AudioConfig {
 
 export const audioConfig: AudioConfig = {
   enabled: true,
+  outputGain: 10 ** (-1 / 20),
   music: {
     enabled: true,
     defaultOn: true,
