@@ -1,0 +1,52 @@
+name: Telegram notification
+on:
+  workflow_call:
+    inputs:
+      result:
+        type: string
+        required: true
+      page_url:
+        type: string
+    secrets:
+      TELEGRAM_BOT_TOKEN:
+        required: false
+      TELEGRAM_CHAT_ID:
+        required: false
+permissions: {}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send Telegram message
+        shell: bash
+        env:
+          RESULT: ${{ inputs.result }}
+          PAGE_URL: ${{ inputs.page_url }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" ]]; then
+            if [[ "$RESULT" == test ]]; then
+              echo '::error::Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in GitHub Actions secrets.'
+              exit 1
+            fi
+            echo '::warning::Telegram secrets are missing. Notification skipped.'
+            exit 0
+          fi
+          if [[ ! "$TELEGRAM_BOT_TOKEN" =~ ^[0-9]+:[A-Za-z0-9_-]+$ ]]; then
+            echo '::error::Invalid Telegram bot token format.'
+            exit 1
+          fi
+          printf -v message '%s · %s\n%s @ %.12s\n%s' \
+            "$GITHUB_WORKFLOW" "$RESULT" "$GITHUB_REF_NAME" "$GITHUB_SHA" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [[ -n "$PAGE_URL" ]]; then
+            message+=$'\n'"$PAGE_URL"
+          fi
+          printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_BOT_TOKEN" |
+            curl --config - -fsS --connect-timeout 10 --max-time 20 \
+              --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$message" \
+              --data-urlencode 'link_preview_options={"is_disabled":true}' |
+            jq -er 'select(.ok == true) | .result.message_id | numbers | "message_id: \(.)"'

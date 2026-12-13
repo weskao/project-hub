@@ -1,7 +1,7 @@
 # Deployment
 
-Nothing in this repository deploys by itself. The repository is private; **either route below
-makes the site public**. Run one only after the owner has said so for this release.
+The `$release` flow publishes version tags to GitHub Pages by default. A maintainer can deploy
+`main` manually to GitHub Pages or Vercel through the same GitHub Actions workflow.
 
 The build is static (`dist/`) with Vite `base: './'`, so the same build works at a domain root
 (Vercel) and under a sub-path (GitHub Pages).
@@ -19,35 +19,56 @@ make check-links   # every external link in src/config/ answers
 
 Both must pass on the commit you are about to publish.
 
-## Route A: Vercel
+## GitHub Pages (default)
 
-Settings come from `vercel.json` (`npm ci`, `npm run build`, output `dist`, cache headers).
+The public site is [Project Hub](https://weskao.github.io/project-hub/). The `github-pages`
+environment allows the `main` branch and `v*` tags. A tag must point to a commit in `main`.
+The workflow runs unit tests, builds with the Pages URL, runs Chromium tests, and checks
+external links before deploying `dist/`. It then compares the live HTML and entry script
+against the verified build.
 
-- **CLI, one-off:** `npx vercel link` (once, creates `.vercel/`, which is ignored), then
-  `npx vercel --prod`. Only this command publishes; nothing redeploys automatically.
-- **Git import:** vercel.com → Add New → Project → import this repository, keep the detected
-  settings. From then on every push to the production branch deploys to production and every
-  other pushed branch gets a preview URL. Choose this only if the owner wants continuous deploys.
-
-Public: the production URL (`<project>.vercel.app` and any domain you add) is reachable by
-anyone. Preview URLs follow the project's Deployment Protection setting.
-
-Roll back: `npx vercel rollback` (or Instant Rollback in the dashboard) restores the previous
-production deployment. Take the site down: `npx vercel remove <project>` or delete the project.
-
-## Route B: GitHub Pages
-
-Workflow: `.github/workflows/deploy-pages.yml`, manual (`workflow_dispatch`) only. It runs the
-unit tests, builds, uploads `dist/` and deploys.
-
-1. Enable Pages with GitHub Actions as the source (once): repository Settings → Pages →
-   Source: GitHub Actions, or `gh api -X POST 'repos/{owner}/{repo}/pages' -f build_type=workflow`.
-   Pages for a private repository needs a paid GitHub plan.
-2. Run the workflow from the branch to publish (normally `main`):
-   `gh workflow run deploy-pages.yml --ref main`, then `gh run watch`.
-
-Public: unless the account is on Enterprise Cloud with access control, a Pages site is public
-even though the repository stays private.
+1. Merge the changes to release into `main`, then run `$release <version>` from a clean
+   checkout of `main`. The release pushes a `v<version>` tag and creates the GitHub Release.
+2. Follow the Pages run for that tag in Actions. For a manual deployment of `main`, run
+   `gh workflow run deploy-pages.yml --ref main -f platform=github-pages`.
 
 Roll back: revert the bad commit on the deployed branch and run the workflow again. Take the
 site down: Settings → Pages → Unpublish, or `gh api -X DELETE 'repos/{owner}/{repo}/pages'`.
+
+## Vercel
+
+Link the intended Vercel project with `npx vercel link`. Set the Actions secrets
+`VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. The IDs are `orgId` and `projectId`
+in `.vercel/project.json`. Set the repository Actions variable `VERCEL_PRODUCTION_URL` to
+the project's public HTTPS URL. Keep Git-triggered deployments disabled in Vercel so releases
+go through the GitHub Actions checks.
+
+```bash
+gh workflow run deploy-pages.yml --ref main -f platform=vercel
+```
+
+The workflow deploys the prebuilt static artifact and preserves the cache headers in
+`vercel.json`. The live HTML and entry script must match the verified build. Use Instant
+Rollback in the Vercel dashboard to restore a previous deployment.
+
+## Telegram notifications
+
+Project Hub CI reports failures from branch pushes, manual runs, and same-repository pull
+requests. The publishing workflow reports both deployment failures and verified deployments.
+
+In a terminal, set the bot token and the destination chat ID as Actions secrets. Each command
+prompts for its value.
+
+```bash
+gh secret set TELEGRAM_BOT_TOKEN -R weskao/project-hub
+gh secret set TELEGRAM_CHAT_ID -R weskao/project-hub
+```
+
+Run CI manually with the test option to verify Telegram delivery without deploying the site.
+
+```bash
+gh workflow run ci.yml --ref develop -R weskao/project-hub -f test_telegram=true
+```
+
+The notification job logs `message_id` after Telegram accepts the message. GitHub Actions
+must be able to start a runner for the notification job to send anything.

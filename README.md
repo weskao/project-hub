@@ -7,7 +7,7 @@
 <p align="center"><em><strong>在同一個入口玩遊戲、試工具，探索 Wes Kao 的個人作品。<br>Play browser games, try tools, and explore Wes Kao’s projects in one place.</strong></em></p>
 
 <p align="center">
-  <a href="https://weskao.github.io/project-hub/"><strong>線上版 · GitHub Pages</strong></a>
+  <a href="https://weskao.github.io/project-hub/"><strong>開啟 Project Hub 線上版 · Open Project Hub</strong></a>
 </p>
 
 <p align="center">
@@ -101,7 +101,7 @@ make verify
 
 ## CI 與部署
 
-GitHub Actions 會在 `develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。GitHub Pages 的發布流程以 `main` 為準，可透過 `v*` 版本標籤觸發，或手動執行 `main` 的 Pages workflow。部署與回滾步驟見 [部署指南](https://github.com/weskao/project-hub/blob/main/docs/deploy.md)。
+GitHub Actions 會在 `main`、`develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。從 `main` 執行 `$release` 會透過版本標籤發布到 GitHub Pages。手動執行發布工作流程時也可選 Vercel。CI 失敗與部署結果會透過 Telegram 通知。設定與回滾步驟見 [部署指南](docs/deploy.md)。
 
 ## 授權與素材
 
