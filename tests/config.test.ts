@@ -17,20 +17,17 @@ test('every enabled project has an https URL, release version and unique id', ()
   }
 })
 
-test('every existing destination is still in the config', () => {
+test('the catalog links to the public project destinations', () => {
   const urls = externalLinks(site, projects).map(link => link.url)
-  for (const url of [
+  assert.deepEqual(urls.sort(), [
     'https://weskao.github.io/skyline-rush/',
     'https://eclipse-survivors.vercel.app/',
-    'https://github.com/weskao/personl_profile/releases/latest',
     'https://weskao-profile.vercel.app/',
     'https://weskao.github.io/taiwan-election-2026-dashboard/',
     'https://github.com/weskao/skyline-rush',
-    'https://github.com/weskao/eclipse-survivors',
     'https://github.com/weskao/taiwan-election-2026-dashboard',
     'https://github.com/weskao',
-  ]) assert.ok(urls.includes(url), url)
-  assert.equal(new Set(urls).size, urls.length)
+  ].sort())
 })
 
 test('disabled projects and disabled links are left out of the external link list', () => {

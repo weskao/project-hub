@@ -73,15 +73,13 @@
       "title": "Eclipse Survivors",
       "subtitle": "暗黑奇幻生存動作",
       "description": "組合英雄技能，迎戰魔物與史詩首領。",
-      "imageAlt": "Eclipse Survivors：騎士、遊俠與法師",
-      "secondary": "GitHub"
+      "imageAlt": "Eclipse Survivors：騎士、遊俠與法師"
     },
     "personal-profile": {
       "title": "Wes Kao",
       "subtitle": "軟體工程師",
       "description": "認識我的工作經歷與個人作品。",
-      "imageAlt": "Wes Kao 個人檔案的人物圖",
-      "secondary": "版本說明"
+      "imageAlt": "Wes Kao 個人檔案的人物圖"
     },
     "election-watch": {
       "title": "選舉觀測站",

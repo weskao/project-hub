@@ -73,15 +73,13 @@
       "title": "Eclipse Survivors",
       "subtitle": "Dark fantasy survival action",
       "description": "Combine hero skills against monster waves and epic bosses.",
-      "imageAlt": "Eclipse Survivors: a knight, a ranger and a mage",
-      "secondary": "GitHub"
+      "imageAlt": "Eclipse Survivors: a knight, a ranger and a mage"
     },
     "personal-profile": {
       "title": "Wes Kao",
       "subtitle": "Software engineer",
       "description": "Engineering background, skills and personal work.",
-      "imageAlt": "Portrait from the Wes Kao personal profile",
-      "secondary": "Release notes"
+      "imageAlt": "Portrait from the Wes Kao personal profile"
     },
     "election-watch": {
       "title": "Taiwan Election Watch",
