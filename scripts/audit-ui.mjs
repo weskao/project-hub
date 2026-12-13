@@ -16,7 +16,8 @@ function audit() {
   if (de.scrollWidth > de.clientWidth) out.push(`page h-overflow ${de.scrollWidth}>${de.clientWidth}`)
   for (const el of document.querySelectorAll('body *')) {
     const cs = getComputedStyle(el)
-    if (cs.display === 'none' || el.closest('.sr-only, .skip-link')) continue
+    // Decorative layers (aria-hidden: the oversized, clipped background) are not content.
+    if (cs.display === 'none' || el.closest('.sr-only, .skip-link, [aria-hidden="true"]')) continue
     const r = el.getBoundingClientRect()
     if (!r.width) continue
     if (r.right > de.clientWidth + 0.5 || r.left < -0.5) out.push(`off-viewport ${name(el)} [${r.left.toFixed(0)},${r.right.toFixed(0)}]`)
@@ -51,6 +52,10 @@ try {
   for (const [width, height] of VIEWPORTS) {
     const page = await browser.newPage({ viewport: { width, height } })
     await page.goto(server.resolvedUrls.local[0], { waitUntil: 'networkidle' })
+    // Entrance animations scale and move elements; measure once every finite one has ended.
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+      .map((animation) => animation.finished)).then(() => undefined))
     await page.screenshot({ path: `${OUT}/full-${width}.png`, fullPage: true })
     const issues = await page.evaluate(audit)
     failed += issues.length
