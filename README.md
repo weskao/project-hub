@@ -8,23 +8,31 @@
 
 ## 開發
 
-Node.js 24+，使用 npm。
+Node.js 24+，使用 npm。所有指令都透過 `make`（`make help` 列出全部）：
 
 ```bash
-npm ci
-npm run dev
-npm test
-npm run typecheck
-npm run build
-npx playwright install chromium
-npm run test:e2e
+make dev          # 開發伺服器（預設 target，首次請先 npm ci）
+make phone        # 開發伺服器開放區網，用手機測試
+make test         # 單元測試（node --test）
+make e2e          # Playwright 瀏覽器測試（首次：npx playwright install chromium）
+make build        # 型別檢查 + 產出 dist/
+make preview      # 預覽 dist/
+make check-links  # 檢查設定中的外部連結
+make verify       # 完整關卡：必要時安裝 → 測試 → build → e2e
 ```
 
-`npm run build` 產出 `dist/`，可部署至靜態網站服務（Vite 使用相對路徑）。GitHub Pages 的私人 repository 支援取決於 GitHub 帳號方案，部署後的網站可見性和 repository 可見性是兩回事；請先確認是否要公開網站。
+## 設定
 
-## 新增作品
+可調整的內容都在 `src/config/*.ts`（連結、開關、分頁、作品、音訊），不必改元件：
 
-編輯 `src/catalog.ts` 的 `projects`，新增唯一 ID、分類、名稱、摘要、封面、連結及標籤。分類排序為 games → profile → other；未指定或未知分類自動歸入 other。將專案封面放入 `public/images/`，使用 960 × 540 WebP。圖片保持原始比例並填入一致的畫布，避免裁掉封面文字。
+| 檔案 | 內容 |
+| --- | --- |
+| `src/config/site.ts` | 網站資訊與功能開關 |
+| `src/config/categories.ts` | 分頁；沒有可見作品的分頁自動隱藏 |
+| `src/config/projects.ts` | 作品紀錄、連結與圖片路徑 |
+| `src/config/audio.ts` | 背景音樂與音效 |
+
+文字在 `src/i18n/locales/*.json`。新增或隱藏作品／分頁、調整音訊的步驟見 `.claude/skills/`（`hub-add-project`、`hub-audio`）。結構與規則見 [ARCHITECTURE.md](ARCHITECTURE.md) 及 [CLAUDE.md](CLAUDE.md)。
 
 ## 封面來源
 
@@ -37,8 +45,10 @@ npm run test:e2e
 | 個人檔案 | [personal-website/public/og-image.jpg](https://github.com/weskao/personl_profile/blob/main/personal-website/public/og-image.jpg) |
 | 選舉觀測站 | [docs/screenshots/desktop.jpeg](https://github.com/weskao/taiwan-election-2026-dashboard/blob/main/docs/screenshots/desktop.jpeg) |
 
-## 驗收
+## 部署
 
-分類排序、未知分類、大小寫無關搜尋、空結果、連結、圖片和 320 / 390 / 768 / 1440px 響應式版面。
+尚未部署。Vercel（`vercel.json`）與 GitHub Pages（手動 workflow `deploy-pages.yml`）都已備妥，但任一方式都會讓網站公開，需經擁有者決定。步驟與回滾見 [docs/deploy.md](docs/deploy.md)。
 
-GitHub Actions CI 提供手動執行，避免私人 repo 自動消耗 Actions 額度。
+## CI
+
+GitHub Actions CI 在推送 `develop`、`feature/**`、pull request 及手動觸發時執行；同一 ref 的舊執行會被取消，e2e 失敗時上傳 Playwright 報告。
