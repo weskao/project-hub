@@ -3,16 +3,18 @@
   "version": "0.1.0",
   "description": "Responsive personal project launcher",
   "scripts": {
-    "test": "node --test tests/catalog.test.ts",
+    "test": "node --test \"tests/*.test.ts\"",
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:links": "node scripts/check-links.mjs"
   },
   "type": "module",
   "dependencies": {
-    "vue": "^3.5.47"
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.5.0"
   },
   "devDependencies": {
     "@playwright/test": "1.58",

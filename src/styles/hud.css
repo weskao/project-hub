@@ -1,0 +1,182 @@
+/*
+  The HUD kit: one chamfered plate, and the controls built on it.
+    .hud-plate    surface with cut corners, a thin edge light and a translucent fill
+    .hud-button   call to action (add .hud-button--ice for the one bright action per view)
+    .hud-tab      category tab, selected through aria-pressed
+    .hud-toggle   small header toggle, selected through aria-pressed (also used by AudioControl)
+    .hud-link     quiet text action
+    .hud-press    press feedback
+  A plate is tuned per element with --cut, --plate-fill, --plate-image and --plate-edge.
+*/
+:where(.hud-plate, .hud-toggle) {
+  --cut: var(--cut-md);
+  --plate-fill: var(--plate);
+  --plate-image: none;
+  --plate-edge: var(--edge);
+  --hud-shape: polygon(
+    var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  /* The same outline, then the outline pulled in by the edge width: an even-odd ring. */
+  --hud-ring: polygon(evenodd,
+    var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+    calc(var(--cut) + 0.4px) var(--edge-width),
+    var(--edge-width) calc(var(--cut) + 0.4px),
+    var(--edge-width) calc(100% - var(--edge-width)),
+    calc(100% - var(--cut) - 0.4px) calc(100% - var(--edge-width)),
+    calc(100% - var(--edge-width)) calc(100% - var(--cut) - 0.4px),
+    calc(100% - var(--edge-width)) var(--edge-width),
+    calc(var(--cut) + 0.4px) var(--edge-width));
+  position: relative;
+  isolation: isolate;
+}
+
+:where(.hud-plate, .hud-toggle)::before,
+:where(.hud-plate, .hud-toggle)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background-color var(--dur-state) var(--ease-out), opacity var(--dur-state) var(--ease-out);
+}
+
+/* Fill */
+:where(.hud-plate, .hud-toggle)::after {
+  z-index: -2;
+  background-color: var(--plate-fill);
+  background-image: var(--plate-image);
+  clip-path: var(--hud-shape);
+}
+
+/* Edge light, drawn over the content so artwork gets the same rim */
+:where(.hud-plate, .hud-toggle)::before {
+  z-index: 1;
+  background-color: var(--plate-edge);
+  background-image: var(--edge-sheen);
+  clip-path: var(--hud-ring);
+}
+
+:where(.hud-press, .hud-toggle) {
+  transition: transform var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out), filter var(--dur-state) var(--ease-out);
+}
+:where(.hud-press, .hud-toggle):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--dur-press);
+}
+
+.hud-button, .hud-tab, .hud-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--target);
+  min-height: var(--target);
+  border: 0;
+  background: none;
+  white-space: nowrap;
+  letter-spacing: var(--track-label);
+}
+
+.hud-button {
+  --cut: var(--cut-sm);
+  padding: 0 var(--space-5);
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.hud-button--ice {
+  --plate-fill: var(--plate-ice);
+  --plate-image: var(--plate-ice-image);
+  --plate-edge: var(--edge-ice);
+  color: var(--text-on-ice);
+  box-shadow: var(--shadow-cta);
+}
+
+.hud-tab {
+  --cut: var(--cut-sm);
+  padding: 0 var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.hud-tab[aria-pressed="true"],
+.hud-toggle[aria-pressed="true"] {
+  --plate-fill: var(--plate-selected);
+  --plate-edge: var(--edge-selected);
+  color: var(--text);
+}
+
+/* Selected cue: inner glow, two cyan corner brackets on the uncut corners, a warm underline. */
+.hud-tab__cue {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.08);
+  background:
+    linear-gradient(var(--underline-warm), var(--underline-warm)) 50% calc(100% - 0.3125rem) / 34% var(--edge-width) no-repeat,
+    var(--glow-selected);
+  clip-path: var(--hud-shape);
+  transition: opacity var(--dur-state) var(--ease-out), transform var(--dur-state) var(--ease-out);
+}
+.hud-tab__cue::before, .hud-tab__cue::after {
+  content: "";
+  position: absolute;
+  width: var(--bracket-size);
+  height: var(--bracket-size);
+  border: 0 solid var(--bracket);
+}
+.hud-tab__cue::before { top: 0.1875rem; right: 0.1875rem; border-width: var(--focus-width) var(--focus-width) 0 0; }
+.hud-tab__cue::after { bottom: 0.1875rem; left: 0.1875rem; border-width: 0 0 var(--focus-width) var(--focus-width); }
+.hud-tab[aria-pressed="true"] .hud-tab__cue { opacity: 1; transform: none; }
+
+.hud-toggle {
+  --cut: var(--cut-xs);
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.hud-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: var(--target);
+  min-height: var(--target);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-label);
+}
+
+/* Optional raster icon; HudIcon.vue removes it when the file is missing. */
+.hud-icon {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  object-fit: contain;
+}
+
+/* Outbound arrow, as text so no icon file or package is needed. */
+.hud-arrow { display: inline-block; transition: transform var(--dur-state) var(--ease-out); }
+.hud-arrow::after { content: "\2197\FE0E"; }
+
+@media (hover: hover) and (pointer: fine) {
+  .hud-tab:hover:not([aria-pressed="true"]),
+  .hud-toggle:hover:not([aria-pressed="true"]) {
+    --plate-fill: var(--plate-hover);
+    --plate-edge: var(--edge-strong);
+    color: var(--text);
+  }
+  .hud-button:hover { filter: brightness(1.1); }
+  .hud-link:hover { color: var(--accent); }
+  :is(.hud-button, .hud-link):hover .hud-arrow { transform: translate(0.125rem, -0.125rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.hud-press, .hud-toggle):active { transform: none; }
+  .hud-tab__cue { transform: none; }
+  :is(.hud-button, .hud-link):hover .hud-arrow { transform: none; }
+}
