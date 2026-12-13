@@ -68,8 +68,8 @@
 - [x] `make dev` / `make verify` 等指令介面；Vercel 與 GitHub Pages 部署準備（不實際部署）。
 - [x] 專案 `CLAUDE.md`、`ARCHITECTURE.md`、`DESIGN.md` 與專案 skills。
 - [x] 視覺比對：`docs/designs/ice-blue/implementation/` 實際截圖與 `comparison.html`，`plan.html` 加上連結。
-- [ ] CI 驗證：工作分支的 GitHub Actions 通過。
-- [ ] 合併至 `develop` 並推送（不合併 `main`、不開 PR、不公開部署）。
+- [ ] CI 驗證：工作分支的 GitHub Actions 通過。（未能執行：GitHub 回報「recent account payments have failed or your spending limit needs to be increased」，job 未啟動；需擁有者處理 Billing 後重跑。）
+- [x] 合併至 `develop` 並推送（不合併 `main`、不開 PR、不公開部署）。
 - [ ] 實機驗收：iPhone、Android、摺疊手機、平板（無實機時維持未勾選）。
 - [ ] 對外連結：Eclipse Survivors 網站與 repo、Personal Profile v0.7.1 release 未登入時回傳 404（來源 repo 為 private）；由擁有者決定公開或於 `src/config/projects.ts` 設為 `enabled: false`。
 - [ ] 音訊聽感驗收：背景音樂與介面音效實際播放的音量與風格（自動化測試不涵蓋）。
