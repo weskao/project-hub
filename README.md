@@ -15,6 +15,7 @@ make dev          # 開發伺服器（預設 target，首次請先 npm ci）
 make phone        # 開發伺服器開放區網，用手機測試
 make test         # 單元測試（node --test）
 make e2e          # Playwright 瀏覽器測試（首次：npx playwright install chromium）
+make audit-ui     # UI 稽核：build 後檢查溢出、裁切、遮擋、重疊、<44px 觸控區（截圖存 ui-audit/）
 make build        # 型別檢查 + 產出 dist/
 make preview      # 預覽 dist/
 make check-links  # 檢查設定中的外部連結
