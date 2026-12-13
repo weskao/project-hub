@@ -325,3 +325,17 @@ test('category tabs wrap into even rows, never leaving one tab alone', async ({ 
   const rows = [...new Set(tops)].map(top => tops.filter(value => value === top).length)
   expect(new Set(rows).size, `tabs per row: ${rows.join('+')}`).toBe(1)
 })
+
+test('tab icons reserve their space while loading, so the row never reflows', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/images/ui/tab-*.webp', async route => { await held; await route.continue() })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  const tabs = page.locator('.hud-tab')
+  await expect(tabs.first()).toBeVisible()
+  const widths = () => tabs.evaluateAll(all => all.map(tab => tab.getBoundingClientRect().width))
+  const before = await widths()
+  release()
+  await expect(tabs.first().locator('.hud-icon')).toBeVisible()
+  expect(await widths()).toEqual(before)
+})

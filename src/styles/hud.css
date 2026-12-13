@@ -158,6 +158,7 @@
   height: var(--icon);
   object-fit: contain;
 }
+.hud-icon--pending { visibility: hidden; }
 
 /* Outbound arrow, as text so no icon file or package is needed. */
 .hud-arrow { display: inline-block; transition: transform var(--dur-state) var(--ease-out); }

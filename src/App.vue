@@ -205,7 +205,11 @@ h1 span {
   justify-content: space-between;
   gap: var(--space-3) var(--space-5);
 }
-.controls__search { flex: 0 1 var(--search-width); }
+/* Shrinks to stay beside the tabs; when it does wrap below 680px it fills its own row. */
+.controls__search { flex: 1 1 var(--search-min); }
+@media (min-width: 680px) {
+  .controls__search { max-width: var(--search-width); }
+}
 
 .sections {
   display: flex;

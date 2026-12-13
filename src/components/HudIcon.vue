@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { asset } from '../asset.ts'
 
 // Icons are optional files: one that is missing or broken leaves no glyph and no gap.
+// While loading the slot stays reserved (hidden, not removed), so the row does not reflow.
 defineProps<{ src: string }>()
 const state = ref<'loading' | 'ready' | 'failed'>('loading')
 </script>
@@ -10,8 +11,8 @@ const state = ref<'loading' | 'ready' | 'failed'>('loading')
 <template>
   <img
     v-if="state !== 'failed'"
-    v-show="state === 'ready'"
     class="hud-icon"
+    :class="{ 'hud-icon--pending': state === 'loading' }"
     :src="asset(src)"
     alt=""
     decoding="async"
