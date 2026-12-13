@@ -1,6 +1,61 @@
 # Changelog
 
-## 0.2.0 — 2026-12-13
+## [0.3.0] - 2026-12-13
+
+Project Hub 0.3.0 refreshes the interface with colorful 3x icons, updated HUD controls and ambient audio, and adds social share cards and home screen metadata. It also fixes foldable hinge overlap and the language switch and watermark display, and now publishes to GitHub Pages from release tags.
+
+### 🚀 Features
+
+- **hub:** Refresh hud controls and ambient audio
+- **hub:** Refresh project presentation and versions
+- **ui:** Add colorful 3x hub icons
+- Add social cards and home screen metadata
+- **brand:** Refresh project hub app icon
+
+### 🐛 Bug Fixes
+
+- **ui:** Reserve tab icon space while loading, keep search beside tabs on foldables
+- **audit:** Skip decorative layers and wait for entrance animations
+- **ui:** 44px touch targets and full-width lone cards
+- **ui:** Match search focus to the hud
+- **ui:** Keep the watermark inside the viewport
+- **ui:** Polish the language switch
+- **ui:** Keep content clear of foldable hinges
+- **audio:** Lower the mixed output by 1 db
+- **pages:** Resolve cursor assets from the page URL
+- **brand:** Show rounded icon on github
+- **pages:** Use a Playwright-compatible Ubuntu runner
+
+### 💼 Other
+
+- Add make audit-ui ui audit target
+- Modern Ice Blue UI overhaul (0.2.0)
+- Add make audit-ui ui audit target
+
+### 📚 Documentation
+
+- **design:** Implementation screenshots, comparison page and capture script
+- Tick verified checklist items, note open owner decisions
+- **todo:** Record develop merge and the CI billing block
+- **todo:** Record verified link and test status
+- **hub:** Add project overview and mit license
+- **todo:** Record follow-up acceptance results
+- **todo:** Record successful github actions checks
+- Release 0.3.0
+
+### 🧪 Testing
+
+- **audio:** Add Playwright test for AudioControl
+
+### ⚙️ Miscellaneous Tasks
+
+- Ignore ui-audit screenshots
+- Ignore ui-audit screenshots
+- **project-hub:** Remove secondary project links
+- Verify and publish to pages or vercel
+- **pages:** Deploy Project Hub from release tags
+
+## [0.2.0] - 2026-12-13
 
 Modern Ice Blue UI/UX overhaul.
 
@@ -33,3 +88,11 @@ Modern Ice Blue UI/UX overhaul.
 - `make check-links` reports three links that return 404 without credentials: the Eclipse
   Survivors site and repository, and the Personal Profile v0.7.1 release. Their repositories
   are private.
+
+## [0.1.0] - 2026-12-13
+
+Project Hub 0.1.0 is the first release: a responsive personal project hub built with Vue 3 and Vite that showcases projects as cards.
+
+### 🚀 Features
+
+- Build responsive personal project hub
