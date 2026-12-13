@@ -17,9 +17,11 @@ Modern Ice Blue UI/UX overhaul.
   and synthesised interface sounds, both switchable from the header and from config.
 - Responsive artwork with `picture`/`srcset` for seven reference viewports, safe-area and
   hinge-aware layout.
-- `Makefile` command surface (`make dev`, `make verify`, `make check-links`, …), Vercel
+- `Makefile` command surface (`make dev`, `make verify`, `make audit-ui`, `make check-links`, …), Vercel
   config, a manual-only GitHub Pages workflow and `docs/deploy.md`. Nothing is deployed.
 - `CLAUDE.md`, `ARCHITECTURE.md`, `DESIGN.md` and project skills under `.claude/skills/`.
+- Implementation screenshots, interaction clip and `comparison.html` under
+  `docs/designs/ice-blue/implementation/`.
 - Tests: `node --test` for catalog, config, i18n and audio logic; Playwright across seven
   viewports.
 
