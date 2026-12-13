@@ -1,6 +1,12 @@
-desktop {"width":1440,"scroll":1440,"images":[[true,1280,"skyline-desktop.webp"],[true,1280,"eclipse-desktop.webp"],[true,960,"profile-desktop.webp"],[true,1280,"election-desktop.webp"]],"articles":4}
-tablet {"width":820,"scroll":820,"images":[[true,960,"skyline-tablet.webp"],[true,960,"eclipse-tablet.webp"],[true,640,"profile-tablet.webp"],[true,960,"election-tablet.webp"]],"articles":4}
-mobile-portrait {"width":390,"scroll":390,"images":[[true,768,"skyline-mobile.webp"],[true,768,"eclipse-mobile.webp"],[true,480,"profile-mobile.webp"],[true,480,"election-mobile.webp"]],"articles":4}
-mobile-landscape {"width":844,"scroll":844,"images":[[true,1280,"skyline-desktop.webp"],[true,1280,"eclipse-desktop.webp"],[true,960,"profile-desktop.webp"],[true,1280,"election-desktop.webp"]],"articles":4}
-foldable-cover {"width":320,"scroll":320,"images":[[true,768,"skyline-mobile.webp"],[true,768,"eclipse-mobile.webp"],[true,480,"profile-mobile.webp"],[true,480,"election-mobile.webp"]],"articles":4}
-foldable-open {"width":720,"scroll":720,"images":[[true,960,"skyline-tablet.webp"],[true,960,"eclipse-tablet.webp"],[true,640,"profile-tablet.webp"],[true,960,"election-tablet.webp"]],"articles":4}
+desktop 1440x900 PASS: no overflow, img decode/source, 44px targets, no SVG, filter/search/empty, reduced motion
+tablet 820x1180 PASS: no overflow, img decode/source, 44px targets, no SVG, filter/search/empty, reduced motion
+mobile-portrait 390x844 PASS: no overflow, img decode/source, 44px targets, no SVG, filter/search/empty, reduced motion
+mobile-landscape 844x390 PASS: no overflow, img decode/source, 44px targets, no SVG, filter/search/empty, reduced motion
+foldable-cover 320x720 PASS: no overflow, img decode/source, 44px targets, no SVG, filter/search/empty, reduced motion
+foldable-open 720x900 PASS: no overflow, img decode/source, 44px targets, no SVG, filter/search/empty, reduced motion
+tablet-landscape 1024x768 PASS: no overflow, img decode/source, 44px targets, no SVG, filter/search/empty, reduced motion
+Desktop motion PASS: hover image transform matrix(1.045, 0, 0, 1.045, 0, 0); press matrix(0.96, 0, 0, 0.96, 0, 0)
+Plan 320px PASS: 24 images decoded; no horizontal overflow
+Plan 1440px PASS: 24 images decoded; no horizontal overflow
+Ambient animation reduce PASS: none
+Ambient animation no-preference PASS: ambient
