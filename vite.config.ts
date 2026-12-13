@@ -22,7 +22,7 @@ export default defineConfig({
         'og:image:type': 'image/jpeg',
         'og:image:width': '1200',
         'og:image:height': '630',
-        'og:image:alt': 'Project Hub — Games, profile & projects',
+        'og:image:alt': 'Wes Kao’s Project Hub with Skyline Rush, Eclipse Survivors, Taiwan Election Watch (選舉觀測站), and his personal profile',
       }).map(([property, content]) => ({ tag: 'meta', attrs: { property, content } }))
     },
   }],
