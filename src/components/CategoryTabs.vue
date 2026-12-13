@@ -32,4 +32,8 @@ defineEmits<{ select: [id: TabId] }>()
   gap: var(--space-2);
   min-width: 0;
 }
+/* Narrow phones: two even columns, so a row never ends with one orphan tab. */
+@media (max-width: 479px) {
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+}
 </style>

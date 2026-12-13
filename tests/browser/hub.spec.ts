@@ -317,3 +317,11 @@ test('the footer shows the package version once', async ({ page }) => {
   await expect(page.locator('footer')).toContainText('v' + version)
   await expect(page.getByText('v' + version, { exact: true })).toHaveCount(1)
 })
+
+test('category tabs wrap into even rows, never leaving one tab alone', async ({ page }) => {
+  await page.goto('/')
+  await settled(page)
+  const tops = await page.locator('.hud-tab').evaluateAll(tabs => tabs.map(tab => Math.round(tab.getBoundingClientRect().top)))
+  const rows = [...new Set(tops)].map(top => tops.filter(value => value === top).length)
+  expect(new Set(rows).size, `tabs per row: ${rows.join('+')}`).toBe(1)
+})
