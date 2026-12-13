@@ -32,7 +32,7 @@
 - [x] 檢查打包大小及圖源實際請求；手機橫向依量測需要新增小尺寸寬圖 srcset。（量測結果：手機橫向 844 寬使用 desktop 圖，四張共 337 KB；未新增額外寬圖。）
 - [x] 擴充 Playwright：七個 viewport、正確 currentSrc、互動與 overflow、鍵盤操作。
 - [ ] Chrome、Safari/WebKit、Firefox 驗收；使用實機 iPhone、Android、摺疊手機與平板測試安全區及觸控。（Chrome、WebKit、Firefox 各通過七種 viewport 的版面與搜尋、分類操作檢查；實機待驗。）
-- [ ] npm test、npm run build、npm run test:e2e 通過；手動執行 GitHub Actions CI。（本機 59 項單元測試、建置及 231 項 Chromium E2E 測試通過；已手動觸發遠端 `develop` CI，GitHub 因 Billing 限制未啟動 job。）
+- [x] npm test、npm run build、npm run test:e2e 通過；手動執行 GitHub Actions CI。（[手動執行 #49162558474](https://github.com/weskao/project-hub/actions/runs/49162558474) 的驗證工作通過單元測試、建置和 Chromium E2E。）
 - [x] 擷取實際 Vue 畫面並與本次概念圖逐裝置比較。
 - [x] 更新 README、版本與 CHANGELOG，維持 private repository；未經授權不部署。
 
@@ -68,11 +68,11 @@
 - [x] `make dev` / `make verify` 等指令介面；Vercel 與 GitHub Pages 部署準備（不實際部署）。
 - [x] 專案 `CLAUDE.md`、`ARCHITECTURE.md`、`DESIGN.md` 與專案 skills。
 - [x] 視覺比對：`docs/designs/ice-blue/implementation/` 實際截圖與 `comparison.html`，`plan.html` 加上連結。
-- [ ] CI 驗證：工作分支的 GitHub Actions 通過。（手動執行 [#49155538939](https://github.com/weskao/project-hub/actions/runs/49155538939) 因 GitHub Billing 限制未啟動 job，仍待成功執行。）
+- [x] CI 驗證：工作分支的 GitHub Actions 通過。（`develop` [#49162395332](https://github.com/weskao/project-hub/actions/runs/49162395332) 通過。）
 - [x] 合併至 `develop` 並推送（不合併 `main`、不開 PR、不公開部署）。
 - [ ] 實機驗收：iPhone、Android、摺疊手機、平板（無實機時維持未勾選）。
 - [x] 對外連結：Eclipse Survivors 改用 Vercel 公開網站，移除 Eclipse Survivors repo 與 Personal Profile 舊版 release 的次要連結。`make check-links` 確認目前所有 7 個啟用中的連結皆可未登入存取。
 - [ ] 音訊聽感驗收：背景音樂與介面音效實際播放的音量與風格。（已將混音輸出降低 1 dB。Chromium 相同音源前後比對，混音峰值約從 −5.9 降至 −6.9 dBFS，仍待主觀聽感驗收。）
 - [x] 使用 `make audit-ui` 稽核 11 種寬度的溢出、裁切、遮擋與觸控目標。
 
-> 本機已測試 Chromium、WebKit、Firefox 與 Chromium 轉軸模擬。遠端 CI、實機和主觀聽感驗收仍待完成。
+> 本機已測試 Chromium、WebKit、Firefox 與 Chromium 轉軸模擬。封面、實機和主觀聽感驗收仍待完成。
