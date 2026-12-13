@@ -1,0 +1,175 @@
+{
+  "theme": "ice-blue",
+  "source_assets": {
+    "skyline": {
+      "repository": "weskao/skyline-rush",
+      "path": "public/og-image.jpeg",
+      "ref": "main",
+      "blob": "c0c700cdf7a6ed8b7ff099ecb48373fceb6dd36c",
+      "url": "https://github.com/weskao/skyline-rush/blob/main/public/og-image.jpeg",
+      "local_preserved": "public/images/skyline.webp"
+    },
+    "eclipse": {
+      "repository": "weskao/eclipse-survivors",
+      "path": "assets/og-cover.png",
+      "ref": "main",
+      "blob": "ff6d2f910eb7caea9689fd108c20a6d0d140d775",
+      "url": "https://github.com/weskao/eclipse-survivors/blob/main/assets/og-cover.png",
+      "local_preserved": "public/images/eclipse.webp"
+    },
+    "profile": {
+      "repository": "weskao/personl_profile",
+      "path": "personal-website/public/og-image.jpg",
+      "ref": "main",
+      "blob": "b82939e455d82dec4f065f9102cb1c8e1574dec8",
+      "url": "https://github.com/weskao/personl_profile/blob/main/personal-website/public/og-image.jpg",
+      "local_preserved": "docs/designs/ice-blue/sources/profile.webp"
+    },
+    "election": {
+      "repository": "weskao/taiwan-election-2026-dashboard",
+      "path": "docs/screenshots/desktop.jpeg",
+      "ref": "main",
+      "blob": "5bc1ba7dc6981c97d19a422c31dc0c3be38d12fd",
+      "url": "https://github.com/weskao/taiwan-election-2026-dashboard/blob/main/docs/screenshots/desktop.jpeg",
+      "local_preserved": "docs/designs/ice-blue/sources/election.webp"
+    },
+    "election-mobile": {
+      "repository": "weskao/taiwan-election-2026-dashboard",
+      "path": "docs/screenshots/mobile.jpeg",
+      "ref": "main",
+      "blob": "1fe2fc57e2f44d648ae96852c6e0972d43f8ade8",
+      "url": "https://github.com/weskao/taiwan-election-2026-dashboard/blob/main/docs/screenshots/mobile.jpeg",
+      "local_preserved": "docs/designs/ice-blue/sources/election-mobile.webp"
+    }
+  },
+  "assets": [
+    {
+      "project": "eclipse",
+      "variant": "desktop",
+      "path": "public/images/ice-blue/eclipse-desktop.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 121300,
+      "method": "AI artwork",
+      "source": "eclipse"
+    },
+    {
+      "project": "eclipse",
+      "variant": "mobile",
+      "path": "public/images/ice-blue/eclipse-mobile.webp",
+      "width": 768,
+      "height": 960,
+      "bytes": 133536,
+      "method": "AI artwork",
+      "source": "eclipse"
+    },
+    {
+      "project": "eclipse",
+      "variant": "tablet",
+      "path": "public/images/ice-blue/eclipse-tablet.webp",
+      "width": 960,
+      "height": 720,
+      "bytes": 112018,
+      "method": "4:3 reframing of new landscape artwork",
+      "source": "eclipse"
+    },
+    {
+      "project": "election",
+      "variant": "desktop",
+      "path": "public/images/ice-blue/election-desktop.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 42438,
+      "method": "source-derived (crop/pad, no regenerated faces or data)",
+      "source": "election"
+    },
+    {
+      "project": "election",
+      "variant": "mobile",
+      "path": "public/images/ice-blue/election-mobile.webp",
+      "width": 480,
+      "height": 600,
+      "bytes": 21626,
+      "method": "source-derived (crop/pad, no regenerated faces or data)",
+      "source": "election-mobile"
+    },
+    {
+      "project": "election",
+      "variant": "tablet",
+      "path": "public/images/ice-blue/election-tablet.webp",
+      "width": 960,
+      "height": 720,
+      "bytes": 35818,
+      "method": "source-derived (crop/pad, no regenerated faces or data)",
+      "source": "election"
+    },
+    {
+      "project": "profile",
+      "variant": "desktop",
+      "path": "public/images/ice-blue/profile-desktop.webp",
+      "width": 960,
+      "height": 720,
+      "bytes": 15238,
+      "method": "source-derived (crop/pad, no regenerated faces or data)",
+      "source": "profile"
+    },
+    {
+      "project": "profile",
+      "variant": "mobile",
+      "path": "public/images/ice-blue/profile-mobile.webp",
+      "width": 480,
+      "height": 600,
+      "bytes": 12114,
+      "method": "source-derived (crop/pad, no regenerated faces or data)",
+      "source": "profile"
+    },
+    {
+      "project": "profile",
+      "variant": "tablet",
+      "path": "public/images/ice-blue/profile-tablet.webp",
+      "width": 640,
+      "height": 480,
+      "bytes": 9116,
+      "method": "source-derived (crop/pad, no regenerated faces or data)",
+      "source": "profile"
+    },
+    {
+      "project": "skyline",
+      "variant": "desktop",
+      "path": "public/images/ice-blue/skyline-desktop.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 156642,
+      "method": "AI artwork",
+      "source": "skyline"
+    },
+    {
+      "project": "skyline",
+      "variant": "mobile",
+      "path": "public/images/ice-blue/skyline-mobile.webp",
+      "width": 768,
+      "height": 960,
+      "bytes": 122800,
+      "method": "AI artwork",
+      "source": "skyline"
+    },
+    {
+      "project": "skyline",
+      "variant": "tablet",
+      "path": "public/images/ice-blue/skyline-tablet.webp",
+      "width": 960,
+      "height": 720,
+      "bytes": 123400,
+      "method": "4:3 reframing of new landscape artwork",
+      "source": "skyline"
+    }
+  ],
+  "generated_art_prompts": {
+    "skyline-desktop": "Text-free 16:9 cinematic race art, reference white silver car with warm amber headlights, futuristic twilight skyline, cherry blossoms, cool blue rim light, car right-center and darker left area.",
+    "skyline-mobile": "Text-free 4:5 recomposition of same futuristic car, whole car in lower center and rising city backdrop, gold and cool blue rim lighting, dark lower area.",
+    "eclipse-desktop": "Text-free 16:9 dark fantasy trio, silver-haired knight in ornate plate armor and navy fabric, green ranger and violet mage, visible faces and dungeon, cooler rim lighting, darker left area.",
+    "eclipse-mobile": "Text-free 4:5 hero trio recomposed knight forward, ranger and mage flanking, clear faces, carved stone temple, violet magic and subtle blue edge lighting."
+  },
+  "preview": "docs/designs/ice-blue/prototype.html",
+  "note": "AI-generated game marketing artwork; source-derived profile/election screenshots. Review hero/car variations before publishing. No SVG."
+}

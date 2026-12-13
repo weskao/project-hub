@@ -1,0 +1,6 @@
+desktop {"width":1440,"scroll":1440,"images":[[true,1280,"skyline-desktop.webp"],[true,1280,"eclipse-desktop.webp"],[true,960,"profile-desktop.webp"],[true,1280,"election-desktop.webp"]],"articles":4}
+tablet {"width":820,"scroll":820,"images":[[true,960,"skyline-tablet.webp"],[true,960,"eclipse-tablet.webp"],[true,640,"profile-tablet.webp"],[true,960,"election-tablet.webp"]],"articles":4}
+mobile-portrait {"width":390,"scroll":390,"images":[[true,768,"skyline-mobile.webp"],[true,768,"eclipse-mobile.webp"],[true,480,"profile-mobile.webp"],[true,480,"election-mobile.webp"]],"articles":4}
+mobile-landscape {"width":844,"scroll":844,"images":[[true,1280,"skyline-desktop.webp"],[true,1280,"eclipse-desktop.webp"],[true,960,"profile-desktop.webp"],[true,1280,"election-desktop.webp"]],"articles":4}
+foldable-cover {"width":320,"scroll":320,"images":[[true,768,"skyline-mobile.webp"],[true,768,"eclipse-mobile.webp"],[true,480,"profile-mobile.webp"],[true,480,"election-mobile.webp"]],"articles":4}
+foldable-open {"width":720,"scroll":720,"images":[[true,960,"skyline-tablet.webp"],[true,960,"eclipse-tablet.webp"],[true,640,"profile-tablet.webp"],[true,960,"election-tablet.webp"]],"articles":4}
