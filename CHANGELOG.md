@@ -2,7 +2,7 @@
 
 ## [0.3.0] - 2026-12-13
 
-Project Hub 0.3.0 帶來全新的彩色 3x 圖示、HUD 控制項與環境音效的更新，並新增社群分享卡片與主畫面中繼資料。同時修正折疊螢幕鉸鏈遮擋、語言切換與浮水印顯示等介面問題，並改以 release tag 部署到 GitHub Pages。
+Project Hub 0.3.0 refreshes the interface with colorful 3x icons, updated HUD controls and ambient audio, and adds social share cards and home screen metadata. It also fixes foldable hinge overlap and the language switch and watermark display, and now publishes to GitHub Pages from release tags.
 
 ### 🚀 Features
 
@@ -91,7 +91,7 @@ Modern Ice Blue UI/UX overhaul.
 
 ## [0.1.0] - 2026-12-13
 
-Project Hub 0.1.0 是首個版本：以 Vue 3 + Vite 建立的響應式個人專案入口頁，用專案卡片集中展示專案。
+Project Hub 0.1.0 is the first release: a responsive personal project hub built with Vue 3 and Vite that showcases projects as cards.
 
 ### 🚀 Features
 
