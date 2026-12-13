@@ -53,7 +53,7 @@ const ATTACK = 0.004
 const FLOOR = 0.0001
 
 /** Schedule a sound's tones: oscillator -> gain envelope (fast attack, exponential decay) -> output. */
-export function playTones(ctx: AudioContextLike, tones: readonly Tone[], volume: number): void {
+export function playTones(ctx: AudioContextLike, tones: readonly Tone[], volume: number, output = ctx.destination): void {
   const t0 = ctx.currentTime
   for (const tone of tones) {
     const peak = Math.max(FLOOR, clampVolume(volume) * clampVolume(tone.gain))
@@ -68,7 +68,7 @@ export function playTones(ctx: AudioContextLike, tones: readonly Tone[], volume:
     gain.gain.linearRampToValueAtTime(peak, start + Math.min(ATTACK, tone.duration / 2))
     gain.gain.exponentialRampToValueAtTime(FLOOR, end)
     osc.connect(gain)
-    gain.connect(ctx.destination)
+    gain.connect(output)
     osc.start(start)
     osc.stop(end + 0.02)
   }
@@ -108,6 +108,7 @@ export function createEngine(deps: EngineDeps) {
   let sfxOn = avail.sfx && readChoice(storage, STORAGE_KEYS.sfx, config.sfx.defaultOn)
 
   let ctx: AudioContextLike | null = null
+  let output: GainLike | null = null
   let suspendedByUs = false
   let disposed = false
   let buffer: unknown = null
@@ -142,7 +143,7 @@ export function createEngine(deps: EngineDeps) {
     loading = true
     try {
       buffer ??= await ctx.decodeAudioData(await deps.fetchBuffer(deps.musicUrl))
-      if (!musicOn || disposed || !ctx || source) return
+      if (!musicOn || disposed || !ctx || !output || source) return
       const src = ctx.createBufferSource()
       const gain = ctx.createGain()
       src.buffer = buffer
@@ -151,7 +152,7 @@ export function createEngine(deps: EngineDeps) {
       src.loopEnd = config.music.loopEnd
       gain.gain.setValueAtTime(0, ctx.currentTime)
       src.connect(gain)
-      gain.connect(ctx.destination)
+      gain.connect(output)
       source = src
       musicGain = gain
       src.start(0, config.music.loopStart)
@@ -178,16 +179,23 @@ export function createEngine(deps: EngineDeps) {
       return
     }
     if (!deps.hasUserActivation()) return
-    try { ctx = deps.createContext() } catch { ctx = null }
-    if (!ctx) return
+    try {
+      const context = deps.createContext()
+      if (!context) return
+      const gain = context.createGain()
+      gain.gain.value = clampVolume(config.outputGain)
+      gain.connect(context.destination)
+      output = gain
+      ctx = context
+    } catch { return }
     if (ctx.state === 'suspended') quiet(ctx.resume())
     doc?.addEventListener('visibilitychange', onVisibility)
     if (musicOn) void startMusic()
   }
 
   function play(name: SfxName): void {
-    if (!ctx || !sfxOn || ctx.state !== 'running' || !soundEnabled(config, name)) return
-    try { playTones(ctx, config.sfx.sounds[name].tones, config.sfx.volume) } catch { /* silent */ }
+    if (!ctx || !output || !sfxOn || ctx.state !== 'running' || !soundEnabled(config, name)) return
+    try { playTones(ctx, config.sfx.sounds[name].tones, config.sfx.volume, output) } catch { /* silent */ }
   }
 
   async function toggleMusic(): Promise<void> {
@@ -221,6 +229,7 @@ export function createEngine(deps: EngineDeps) {
     listeners.clear()
     if (ctx && 'close' in ctx) quiet((ctx as unknown as { close(): Promise<void> }).close())
     ctx = null
+    output = null
   }
 
   return {

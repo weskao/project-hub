@@ -72,7 +72,7 @@
 - [x] 合併至 `develop` 並推送（不合併 `main`、不開 PR、不公開部署）。
 - [ ] 實機驗收：iPhone、Android、摺疊手機、平板（無實機時維持未勾選）。
 - [x] 對外連結：Eclipse Survivors 改用 Vercel 公開網站，移除 Eclipse Survivors repo 與 Personal Profile 舊版 release 的次要連結。`make check-links` 確認目前所有 7 個啟用中的連結皆可未登入存取。
-- [ ] 音訊聽感驗收：背景音樂與介面音效實際播放的音量與風格。（已錄製瀏覽器實際輸出，混音峰值約 −5.9 dBFS，錄音無削波；仍待主觀聽感驗收。）
+- [ ] 音訊聽感驗收：背景音樂與介面音效實際播放的音量與風格。（已將混音輸出降低 1 dB。Chromium 相同音源前後比對，混音峰值約從 −5.9 降至 −6.9 dBFS，仍待主觀聽感驗收。）
 - [x] 使用 `make audit-ui` 稽核 11 種寬度的溢出、裁切、遮擋與觸控目標。
 
 > 本機已測試 Chromium、WebKit、Firefox 與 Chromium 轉軸模擬。遠端 CI、實機和主觀聽感驗收仍待完成。

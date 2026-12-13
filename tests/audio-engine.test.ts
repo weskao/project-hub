@@ -21,7 +21,11 @@ const fakeContext = () => {
       const o: any = { type: '', frequency: fakeParam(), started: false, connect() {}, start() { o.started = true }, stop() {} }
       log.oscillators.push(o); return o
     },
-    createGain() { const g: any = { gain: fakeParam(), connect() {} }; log.gains.push(g); return g },
+    createGain() {
+      const g = { gain: fakeParam(), output: undefined as unknown, connect(dest: unknown) { g.output = dest } }
+      log.gains.push(g)
+      return g
+    },
     createBufferSource() {
       const s: any = { buffer: null, loop: false, loopStart: 0, loopEnd: 0, started: false, startArgs: [] as number[], stopped: false, connect() {}, start(...a: number[]) { s.started = true; s.startArgs = a }, stop() { s.stopped = true } }
       log.sources.push(s); return s
@@ -83,6 +87,19 @@ test('unlock creates the context once and sound then plays', () => {
   s.engine.play('tab')
   assert.equal(s.log.oscillators.length, audioConfig.sfx.sounds.tab.tones.length)
   assert.ok(s.log.oscillators.every(o => o.started))
+})
+
+test('music and sound effects share a final output attenuated by 1 dB', async () => {
+  const s = setup({ storage: memoryStorage({ [STORAGE_KEYS.music]: '0' }) })
+  await s.engine.toggleMusic()
+  s.engine.play('press')
+
+  const [output, musicGain, effectGain] = s.log.gains
+  assert.equal(s.log.gains.length, 3)
+  assert.equal(musicGain.output, output)
+  assert.equal(effectGain.output, output)
+  assert.equal(output.output, s.ctx.destination)
+  assert.ok(Math.abs(20 * Math.log10(output.gain.value) + 1) < 1e-9)
 })
 
 test('every configured sound synthesises its tones', () => {
