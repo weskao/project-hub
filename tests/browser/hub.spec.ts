@@ -109,9 +109,12 @@ test('every link, button and field is a touch target of at least 44px', async ({
   expect(small).toEqual([])
 })
 
-test('keyboard reaches tabs, search and cards in order with a visible focus cue', async ({ page }) => {
+test('keyboard reaches tabs, search and cards in order with a visible focus cue', async ({ page, hasTouch }) => {
   await page.goto('/')
-  const stops: { kind: string; outline: number }[] = []
+  const search = page.getByRole('searchbox')
+  const rimColor = () => search.evaluate(el => getComputedStyle(el.closest('label')!, '::before').backgroundColor)
+  const idleRim = await rimColor()
+  const stops: { kind: string; visible: boolean }[] = []
   for (let index = 0; index < 40; index++) {
     await page.keyboard.press('Tab')
     const stop = await page.evaluate(() => {
@@ -119,13 +122,16 @@ test('keyboard reaches tabs, search and cards in order with a visible focus cue'
       if (!el || el === document.body) return null
       const style = getComputedStyle(el)
       const kind = el.matches('.hud-tab') ? 'tab' : el.matches('[type=search]') ? 'search' : el.matches('.project-cta') ? 'cta' : el.matches('.hud-toggle') ? 'toggle' : 'other'
-      return { kind, outline: style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) }
+      const visible = kind === 'search'
+        ? style.outlineStyle === 'none' && parseFloat(style.getPropertyValue('--edge-width')) >= 2
+        : style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+      return { kind, visible }
     })
     if (!stop) break
     stops.push(stop)
   }
   const kinds = stops.map(stop => stop.kind)
-  expect(stops.every(stop => stop.outline >= 2)).toBe(true)
+  expect(stops.every(stop => stop.visible)).toBe(true)
   expect(kinds.indexOf('tab')).toBeGreaterThan(-1)
   expect(kinds.indexOf('toggle')).toBeGreaterThan(-1)
   expect(kinds.indexOf('search')).toBeGreaterThan(kinds.indexOf('tab'))
@@ -135,9 +141,17 @@ test('keyboard reaches tabs, search and cards in order with a visible focus cue'
   await page.getByRole('button', { name: '遊戲' }).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('article')).toHaveCount(2)
-  await page.getByRole('searchbox').focus()
+  await search.focus()
   await page.keyboard.type('skyline')
   await expect(page.getByRole('article')).toHaveCount(1)
+
+  await search.blur()
+  expect(await rimColor()).toBe(idleRim)
+  if (hasTouch) await search.tap()
+  else await search.click()
+  await expect(search).toBeFocused()
+  await expect(search).toHaveCSS('outline-style', 'none')
+  expect(await rimColor()).not.toBe(idleRim)
 })
 
 test('hover scales only the artwork, and only for a fine pointer', async ({ page }) => {

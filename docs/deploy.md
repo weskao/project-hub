@@ -6,6 +6,10 @@ makes the site public**. Run one only after the owner has said so for this relea
 The build is static (`dist/`) with Vite `base: './'`, so the same build works at a domain root
 (Vercel) and under a sub-path (GitHub Pages).
 
+The build uses the GitHub Pages site URL or Vercel's production domain to generate absolute
+URLs for the social card. On another host, set `SITE_URL` to the full public URL, including
+any subpath, when running `npm run build`.
+
 ## Pre-flight (both routes)
 
 ```bash
