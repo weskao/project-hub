@@ -285,13 +285,30 @@ h2 { font-size: var(--text-heading); font-weight: 600; line-height: var(--lh-tig
   .site-header { position: static; }
 }
 
-/* Foldables: keep columns clear of a vertical hinge; stack across a horizontal one. */
 @media (horizontal-viewport-segments: 2) {
-  .sections, .section--immersive .cards {
-    column-gap: calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px) + 2 * var(--gutter));
+  :global(#app) {
+    --pane-left: calc(env(viewport-segment-width 0 0) - 2 * var(--gutter) - var(--safe-left));
+    --pane-right: calc(env(viewport-segment-width 1 0) - 2 * var(--gutter) - var(--safe-right));
+    --pane-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 2 * var(--gutter));
   }
+  .shell { max-width: none; }
+  .site-header__bar, .controls, .sections, .section--immersive .cards {
+    display: grid;
+    grid-template-columns: minmax(0, var(--pane-left)) minmax(0, var(--pane-right));
+    column-gap: var(--pane-gap);
+  }
+  .brand { justify-self: start; }
+  .hero, .empty, .section--immersive .section__head { max-width: var(--pane-left); }
+  .section--immersive { grid-column: 1 / -1; }
+  .site-footer__bar { max-width: env(viewport-segment-width 0 0); margin-inline-start: 0; }
 }
 @media (vertical-viewport-segments: 2) {
+  /* Keep the scrollport above the hinge so cards and focus never pass behind it. */
+  :global(#app) {
+    block-size: env(viewport-segment-height 0 0, 100dvh);
+    overflow: auto;
+    scroll-padding-block-start: calc(var(--header-height) + var(--safe-top));
+  }
   .section--compact { flex-basis: 100%; }
   .section--immersive .cards { grid-template-columns: minmax(0, 1fr); }
 }
