@@ -14,7 +14,8 @@ concurrency:
 jobs:
   build:
     if: github.event_name == 'push' || github.ref_name == github.event.repository.default_branch
-    runs-on: ubuntu-latest
+    # Playwright 1.58 requires a supported Ubuntu image for the Chromium dependencies.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
