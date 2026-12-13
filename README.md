@@ -20,6 +20,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9ed7ff" alt="MIT License"></a>
 </p>
 
+<p align="center">
+  <img src="public/images/meta/project-hub-og.jpg" alt="Project Hub 社群分享預覽，包含 Skyline Rush、Eclipse Survivors 和台灣選舉觀測站" width="800" />
+</p>
+
 ---
 
 Project Hub 是單頁作品入口，將瀏覽器遊戲、個人網站和其他專案放在一起。開啟作品前，可以先看封面、簡介和最新正式版號，再從卡片直接進入遊戲或網站。
