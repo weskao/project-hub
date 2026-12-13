@@ -76,8 +76,8 @@ const watermark = projects.find(project => project.enabled && project.id === sit
 
 .app-bg__watermark-text {
   position: absolute;
-  right: -0.04em;
-  bottom: -0.2em;
+  right: calc(var(--space-4) + var(--safe-right));
+  bottom: calc(var(--space-4) + var(--safe-bottom));
   color: var(--bg-watermark-text-color);
   font-family: var(--font-display);
   font-size: var(--bg-watermark-text-size);
