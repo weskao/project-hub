@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "title": "Project Hub · Wes Kao",
+    "description": "Wes Kao's project launcher: games, a personal profile and other work."
+  },
+  "a11y": {
+    "skip": "Skip to projects",
+    "home": "{name} home",
+    "tabs": "Project categories",
+    "language": "Language",
+    "resultCount": "{count} projects shown",
+    "tags": "Tech and type"
+  },
+  "audio": {
+    "music": "Background music",
+    "sound": "Interface sounds"
+  },
+  "header": {
+    "github": "GitHub"
+  },
+  "hero": {
+    "eyebrow": "Project index",
+    "titleLead": "Project",
+    "titleAccent": "Hub",
+    "tagline": "Games, a personal profile, and the things I am building."
+  },
+  "tabs": {
+    "all": "All",
+    "games": "Games",
+    "profile": "Profile",
+    "other": "Other"
+  },
+  "search": {
+    "label": "Search projects",
+    "placeholder": "Search projects…"
+  },
+  "categories": {
+    "games": { "title": "Games", "kicker": "Playable now", "cta": "Play now" },
+    "profile": { "title": "Personal profile", "kicker": "About me", "cta": "View profile" },
+    "other": { "title": "Other", "kicker": "More work", "cta": "Open site" }
+  },
+  "empty": {
+    "title": "No matching projects",
+    "body": "Try a different keyword, or go back to all projects.",
+    "reset": "Clear search"
+  },
+  "footer": {
+    "copyright": "© {year} {name}",
+    "github": "GitHub Profile",
+    "version": "v{version}"
+  },
+  "locale": {
+    "zh-TW": { "short": "中", "name": "繁體中文" },
+    "en": { "short": "EN", "name": "English" }
+  },
+  "tags": {
+    "vue": "Vue",
+    "threejs": "Three.js",
+    "canvas": "Canvas",
+    "browser-game": "Browser game",
+    "personal-site": "Personal site",
+    "portfolio": "Portfolio",
+    "data-viz": "Data visualization",
+    "pwa": "PWA"
+  },
+  "projects": {
+    "skyline-rush": {
+      "title": "Skyline Rush",
+      "subtitle": "3D arcade racing",
+      "description": "Race past the skyline, then take off and fly.",
+      "imageAlt": "Skyline Rush: a white supercar in front of a futuristic city skyline",
+      "secondary": "GitHub"
+    },
+    "eclipse-survivors": {
+      "title": "Eclipse Survivors",
+      "subtitle": "Dark fantasy survival action",
+      "description": "Combine hero skills against monster waves and epic bosses.",
+      "imageAlt": "Eclipse Survivors: a knight, a ranger and a mage",
+      "secondary": "GitHub"
+    },
+    "personal-profile": {
+      "title": "Wes Kao",
+      "subtitle": "Flutter engineer × AI agents",
+      "description": "Engineering background, skills and personal work.",
+      "imageAlt": "Portrait from the Wes Kao personal profile",
+      "secondary": "v0.7.1 Release"
+    },
+    "election-watch": {
+      "title": "Taiwan Election Watch",
+      "subtitle": "Data visualization",
+      "description": "Explore Taiwan election data on an interactive map.",
+      "imageAlt": "Election Watch screen: a map of Taiwan with seat charts",
+      "secondary": "GitHub"
+    }
+  }
+}

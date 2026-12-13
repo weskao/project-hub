@@ -1,0 +1,51 @@
+# Project Hub
+
+One-page personal project launcher: Vue 3 + TypeScript + Vite, npm, Node 24. Styling is plain
+CSS; text goes through `vue-i18n`. No UI library, router or store. Do not add dependencies
+without a clear need.
+
+## Config first
+
+Everything a maintainer might change lives in `src/config/*.ts` as typed readonly data:
+`site.ts`, `categories.ts`, `projects.ts`, `audio.ts`. Every external URL, toggle and asset path
+is there and nowhere else, and every tab, project, link and feature has an `enabled` flag.
+A tab with zero visible projects disappears. Games always come first; unknown categories go to
+Other. Pure rules live in `src/catalog.ts`.
+
+- Add, edit, hide or re-categorise a project or tab → skill `hub-add-project`.
+- Change or switch off music and sound effects → skill `hub-audio`.
+- Publish → skill `hub-deploy` (owner confirmation required).
+
+## Assets
+
+- Local, optimised WebP only, in three variants (desktop, tablet, mobile) under `public/images/`.
+  No SVG, no remote image/audio/font hotlinks.
+- Config paths are relative to the site root without a leading slash (`images/...`,
+  `audio/...`); components prefix `import.meta.env.BASE_URL`. Never write `/images/...`.
+- Never regenerate or replace authentic photos or screenshots (profile photo, dashboards).
+- Optional UI icons (`public/images/ui/*.webp`) must degrade to text when missing.
+
+## UI rules
+
+- 320px and up, no horizontal scroll, ≥ 44px touch targets, semantic links, visible focus.
+- Animate only `transform`/`opacity`; honour `prefers-reduced-motion`; hover effects only under
+  `(hover: hover) and (pointer: fine)`.
+- No canvas, particle systems or per-frame JS; clean up every listener, timer and observer;
+  pause background work when the page is hidden.
+
+## Workflow
+
+- TDD: failing test first. Pure logic and config import nothing from Vue and never read
+  `import.meta.env`, so `node --test` can load them; DOM behaviour goes in Playwright
+  (`tests/browser/`). Never weaken or skip a test.
+- Gate before every commit: `make verify` (unit tests, build, e2e); `make check-links` after
+  touching URLs. `make help` lists all targets.
+
+## Privacy
+
+The repository stays private. Do not deploy, enable Pages or connect Vercel without the
+owner's direction.
+
+## More
+
+`ARCHITECTURE.md` (structure and boundaries) · `DESIGN.md` (visual system) · `docs/deploy.md`.

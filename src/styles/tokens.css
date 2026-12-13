@@ -1,0 +1,219 @@
+/*
+  Design tokens — the only file where raw colours, sizes, durations and easings are written.
+  Components read these custom properties and nothing else. Direction and rationale: DESIGN.md.
+
+  Breakpoints (media queries cannot read custom properties, so these are the documented values;
+  keep them in step with BREAKPOINTS in src/catalog.ts, which picks the artwork variant):
+    cover     width ≤ 359px                      foldable cover screen
+    mobile    width ≤ 599px                      phone, portrait
+    tablet    width 600–1099px                   tablet, unfolded foldable
+    desktop   width ≥ 1100px
+    short     landscape, width ≥ 600px, height ≤ 600px   phone on its side
+    tall      mobile and height ≥ 950px
+*/
+:root {
+  color-scheme: dark;
+
+  /* Palette */
+  --c-void: #04080f;
+  --c-navy-900: #080e18;
+  --c-navy-800: #0d1826;
+  --c-navy-700: #14243a;
+  --c-navy-600: #1b3350;
+  --c-ice-50: #f2f7fd;
+  --c-ice-100: #d6eeff;
+  --c-ice-300: #9ed7ff;
+  --c-ice-500: #5eb2ec;
+  --c-cyan: #7ce8ff;
+  --c-warm: #ffc47d;
+  --c-ink: #06192b;
+
+  /* Text */
+  --text: var(--c-ice-50);
+  --text-muted: #afbfcd;
+  --text-dim: #96acc0;
+  --text-on-ice: var(--c-ink);
+  --accent: var(--c-ice-300);
+
+  /* Surfaces */
+  --page: var(--c-navy-900);
+  --plate: #0f1d2ed1;
+  --plate-hover: #17304ae0;
+  --plate-selected: #1c4366eb;
+  --plate-field: #0a1522c7;
+  --plate-ice: var(--c-ice-300);
+  --plate-ice-image: linear-gradient(115deg, #d3efff 0%, #8cc9f5 60%, #a9ddff 100%);
+  --card-image: linear-gradient(155deg, #1d2f45f0 0%, #121f30f5 48%, #0b1521fa 100%);
+  --art-bg: linear-gradient(135deg, #16293f, #0b1524);
+  --art-sheen: linear-gradient(150deg, #cceaff16, transparent 30%, transparent 75%, #001c363b);
+  --art-hatch: repeating-linear-gradient(135deg, #9ed7ff0f 0 1px, transparent 1px 12px);
+  --header-glass: #080e18b8;
+  --blur-glass: 16px;
+
+  /* Edge light and glow */
+  --edge: #9ed7ff3d;
+  --edge-strong: #9ed7ff8f;
+  --edge-selected: var(--c-cyan);
+  --edge-ice: #ffffffb8;
+  --edge-sheen: linear-gradient(135deg, #ffffff66, #ffffff00 26%, #ffffff00 74%, #ffffff33);
+  --edge-width: 1px;
+  --hairline: #cceaff1f;
+  --rule: linear-gradient(90deg, #9ed7ff40, #9ed7ff00);
+  --tick: linear-gradient(90deg, var(--c-ice-300), #9ed7ff59);
+  --glow-selected: radial-gradient(90% 130% at 50% 135%, #7ce8ff52, transparent 70%);
+  --bracket: var(--c-cyan);
+  --bracket-size: 0.5rem;
+  --underline-warm: var(--c-warm);
+
+  /* Shadows */
+  --shadow-card: 0 1.125rem 2.5rem -0.875rem #000000b3;
+  --shadow-aura: 0 1.5rem 3rem -1rem #000000cc, 0 0 2.25rem -0.375rem #70bfff4d;
+  --shadow-cta: 0 0.375rem 1.25rem -0.375rem #66b9ff66;
+
+  /* Shape language: chamfered (cut) corners, top-left and bottom-right */
+  --cut-xs: 0.375rem;
+  --cut-sm: 0.5625rem;
+  --cut-md: 0.75rem;
+  --cut-lg: 1.125rem;
+
+  /* Type */
+  --font-display: Georgia, "PingFang TC", "Noto Serif TC", "Microsoft JhengHei", serif;
+  --font-body: Inter, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --text-hero: clamp(2.5rem, 1.6rem + 4.4vw, 4.5rem);
+  --text-title: clamp(1.5rem, 1.1rem + 1.5vw, 2.125rem);
+  --text-title-compact: 1.5625rem;
+  --text-heading: 1.1875rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
+  --text-micro: 0.6875rem;
+  --track-tight: -0.05em;
+  --track-label: 0.05em;
+  --track-mono: 0.12em;
+  --lh-tight: 1.1;
+  --measure: 34rem;
+  --metal-text: linear-gradient(180deg, #f2f7fd 12%, #9ed7ff 58%, #5eb2ec);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --gutter: 3rem;
+  --shell-max: 75rem;
+  --gap-cards: 1.625rem;
+  --gap-sections: 2.5rem;
+  --header-height: 4.75rem;
+  --hero-pad: 2.75rem 0 1.875rem;
+  --card-pad: 1.25rem 1.375rem 1.5rem;
+  --target: 2.75rem; /* 44px minimum touch target */
+  --icon: 1.125rem;
+  --brand-mark: 2.25rem;
+  --search-width: 17.5rem;
+  --search-min: 12rem;
+  --card-min-compact: 11.875rem;
+
+  /* Card artwork frames */
+  --art-ratio: 16 / 9;
+  --art-ratio-compact: 16 / 7;
+  --art-width-compact: 42%;
+
+  /* Safe areas (viewport-fit=cover) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Motion — "Premium" personality: slow, controlled, no overshoot */
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ease-ambient: ease-in-out;
+  --dur-press: 160ms;
+  --dur-state: 240ms;
+  --dur-art: 600ms;
+  --dur-enter: 520ms;
+  --stagger: 70ms;
+  --dur-ambient: 22s;
+  --dur-traces: 44s;
+  --hover-scale: 1.045;
+  --press-scale: 0.96;
+  --rise: 0.875rem;
+
+  /* Focus */
+  --focus: var(--c-ice-100);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* Background layers */
+  --bg-base:
+    radial-gradient(ellipse at 82% 0%, #193c59 0, transparent 43%),
+    radial-gradient(ellipse at 0% 52%, #111e32 0, transparent 48%),
+    radial-gradient(ellipse at 60% 110%, #0f2a44 0, transparent 50%),
+    var(--c-navy-900);
+  --bg-ambient:
+    radial-gradient(ellipse 54% 20% at 70% 22%, #4dbbff1f, transparent 75%),
+    radial-gradient(ellipse 35% 28% at 20% 70%, #618eff17, transparent 80%);
+  --bg-watermark-opacity: 0.1;
+  --bg-watermark-width: min(62rem, 82vw);
+  --bg-watermark-ratio: 16 / 9;
+  --bg-trace-size: clamp(30rem, 82vw, 72rem);
+  --bg-trace-top: 7rem;
+  --bg-watermark-mask: linear-gradient(90deg, transparent, #000 32%, #000 70%, transparent), linear-gradient(#000 55%, transparent);
+  --bg-monogram: #d1edff09;
+  --bg-monogram-size: clamp(9rem, 24vw, 22rem);
+  --bg-trace: #a0dcff3d;
+  --bg-trace-faint: #a0dcff1f;
+  --bg-trace-glow: 0 0 4.5rem #55aaff1a, inset 0 -1.125rem 3rem #55aaff12;
+}
+
+@media (max-width: 1099px) {
+  :root {
+    --gutter: 1.5rem;
+    --gap-cards: 1.125rem;
+    --art-ratio: 4 / 3;
+    --card-pad: 1.0625rem 1.125rem 1.25rem;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1099px) and (orientation: landscape) {
+  :root {
+    --art-ratio: 16 / 9;
+    --header-height: 3.75rem;
+    --hero-pad: 1.5rem 0 1.125rem;
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --gutter: 1rem;
+    --gap-cards: 1.375rem;
+    --gap-sections: 1.875rem;
+    --header-height: 3.5rem;
+    --hero-pad: 1.375rem 0 1.1875rem;
+    --art-ratio: 1.08 / 1;
+    --art-ratio-compact: 16 / 8;
+    --card-pad: 0.9375rem 1.0625rem 1.125rem;
+  }
+}
+
+@media (max-width: 599px) and (min-height: 950px) {
+  :root { --art-ratio: 4 / 5; }
+}
+
+@media (max-width: 359px) {
+  :root { --gutter: 0.75rem; }
+}
+
+/* Phone on its side: height is scarce, so chrome shrinks and nothing sticks. */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 600px) {
+  :root {
+    --gutter: 1.75rem;
+    --header-height: 3rem;
+    --hero-pad: 1.125rem 0 0.875rem;
+    --text-hero: 2.5rem;
+    --gap-sections: 1.5rem;
+  }
+}

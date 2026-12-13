@@ -1,31 +1,341 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { variantFor } from '../../src/catalog.ts'
+import { projects } from '../../src/config/projects.ts'
 
-test('shows games first, all four project images and correct destinations without overflow', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: '遊戲', exact: false }).first()).toBeVisible()
-  await expect(page.locator('main section').first()).toHaveAttribute('id', 'games')
-  await expect(page.getByRole('article')).toHaveCount(4)
-  const links = page.locator('a.project-primary')
-  await expect(links.nth(0)).toHaveAttribute('href', 'https://weskao.github.io/skyline-rush/')
-  await expect(links.nth(1)).toHaveAttribute('href', 'https://weskao.github.io/eclipse-survivors/')
-  await expect(page.getByRole('link', { name: 'v0.7.1 Release' })).toHaveAttribute('href', 'https://github.com/weskao/personl_profile/releases/tag/v0.7.1')
+const en = JSON.parse(readFileSync(new URL('../../src/i18n/locales/en.json', import.meta.url), 'utf8'))
+const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+const transformOf = (locator: Locator) => locator.evaluate(el => getComputedStyle(el).transform)
+const scaleOf = async (locator: Locator) => {
+  const transform = await transformOf(locator)
+  return transform === 'none' ? 1 : Number(transform.slice(7).split(',')[0])
+}
+// Entrance animations move elements; measurements wait for every finite animation to end.
+const settled = (page: Page) => page.evaluate(() => Promise.all(document.getAnimations()
+  .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+  .map(animation => animation.finished)).then(() => undefined))
+const finePointer = (page: Page) => page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
+
+async function loadedSources(page: Page) {
+  const sources: string[] = []
   for (const image of await page.locator('article img').all()) {
     await image.scrollIntoViewIfNeeded()
     await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+    sources.push(await image.evaluate((el: HTMLImageElement) => el.currentSrc))
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  return sources
+}
+
+// Serves an edited src/config module from the dev server, to exercise config-driven states.
+const overrideConfig = (page: Page, file: string, body: string) =>
+  page.route(`**/src/config/${file}*`, route => route.fulfill({ contentType: 'text/javascript', body }))
+
+test('shows games first, every project and its destinations without overflow', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('main section').first()).toHaveAttribute('id', 'games')
+  await expect(page.locator('main section')).toHaveCount(3)
+  await expect(page.getByRole('article')).toHaveCount(4)
+  const links = page.locator('a.project-cta')
+  await expect(links.nth(0)).toHaveAttribute('href', 'https://weskao.github.io/skyline-rush/')
+  await expect(links.nth(1)).toHaveAttribute('href', 'https://weskao.github.io/eclipse-survivors/')
+  await expect(links.nth(2)).toHaveAttribute('href', 'https://weskao-profile.vercel.app/')
+  await expect(links.nth(3)).toHaveAttribute('href', 'https://weskao.github.io/taiwan-election-2026-dashboard/')
+  await expect(page.getByRole('link', { name: 'v0.7.1 Release' })).toHaveAttribute('href', 'https://github.com/weskao/personl_profile/releases/tag/v0.7.1')
+  await expect(page.locator('header').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/weskao')
+  await loadedSources(page)
+  expect(await noOverflow(page)).toBe(true)
+})
+
+test('serves the artwork variant for this viewport, eager only for the first', async ({ page }) => {
+  await page.goto('/')
+  const { width, height } = page.viewportSize()!
+  const variant = variantFor(width, height)
+  expect(await loadedSources(page)).toEqual(projects.map(p => expect.stringMatching(new RegExp(p.images[variant].src + '$'))))
+  const images = page.locator('article img')
+  await expect(images.first()).toHaveAttribute('fetchpriority', 'high')
+  await expect(images.first()).toHaveAttribute('loading', 'eager')
+  for (const image of (await images.all()).slice(1)) await expect(image).toHaveAttribute('loading', 'lazy')
+  for (const image of await images.all()) {
+    expect(Number(await image.getAttribute('width'))).toBeGreaterThan(0)
+    expect(Number(await image.getAttribute('height'))).toBeGreaterThan(0)
+  }
 })
 
 test('search, category filtering and empty reset work', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '個人檔案' }).click()
+  const tabs = page.getByRole('navigation', { name: '作品分類' })
+  await tabs.getByRole('button', { name: '個人檔案' }).click()
   await expect(page.getByRole('article')).toHaveCount(1)
   await expect(page.getByRole('heading', { name: 'Wes Kao', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '全部' }).click()
+  await expect(tabs.getByRole('button', { name: '個人檔案' })).toHaveAttribute('aria-pressed', 'true')
+  await tabs.getByRole('button', { name: '全部' }).click()
   await page.getByRole('searchbox').fill('eclipse')
   await expect(page.getByRole('article')).toHaveCount(1)
+  await page.getByRole('searchbox').fill('資料視覺化')
+  await expect(page.getByRole('heading', { name: '選舉觀測站' })).toBeVisible()
   await page.getByRole('searchbox').fill('xxxxxxxx')
   await expect(page.getByText('找不到符合的作品')).toBeVisible()
+  expect(await noOverflow(page)).toBe(true)
   await page.getByRole('button', { name: '清除搜尋' }).click()
   await expect(page.getByRole('article')).toHaveCount(4)
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+})
+
+test('every link, button and field is a touch target of at least 44px', async ({ page }) => {
+  await page.goto('/')
+  const small = await page.locator('a[href], button, input').evaluateAll(elements => elements
+    .filter(el => el.getClientRects().length > 0 && !el.classList.contains('skip-link'))
+    .map(el => ({ el: el.className || el.tagName, box: el.getBoundingClientRect() }))
+    .filter(({ box }) => box.width < 43.5 || box.height < 43.5)
+    .map(({ el, box }) => `${el} ${box.width}x${box.height}`))
+  expect(small).toEqual([])
+})
+
+test('keyboard reaches tabs, search and cards in order with a visible focus cue', async ({ page }) => {
+  await page.goto('/')
+  const stops: { kind: string; outline: number }[] = []
+  for (let index = 0; index < 40; index++) {
+    await page.keyboard.press('Tab')
+    const stop = await page.evaluate(() => {
+      const el = document.activeElement
+      if (!el || el === document.body) return null
+      const style = getComputedStyle(el)
+      const kind = el.matches('.hud-tab') ? 'tab' : el.matches('[type=search]') ? 'search' : el.matches('.project-cta') ? 'cta' : el.matches('.hud-toggle') ? 'toggle' : 'other'
+      return { kind, outline: style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) }
+    })
+    if (!stop) break
+    stops.push(stop)
+  }
+  const kinds = stops.map(stop => stop.kind)
+  expect(stops.every(stop => stop.outline >= 2)).toBe(true)
+  expect(kinds.indexOf('tab')).toBeGreaterThan(-1)
+  expect(kinds.indexOf('toggle')).toBeGreaterThan(-1)
+  expect(kinds.indexOf('search')).toBeGreaterThan(kinds.indexOf('tab'))
+  expect(kinds.indexOf('cta')).toBeGreaterThan(kinds.indexOf('search'))
+  expect(kinds.filter(kind => kind === 'cta')).toHaveLength(4)
+
+  await page.getByRole('button', { name: '遊戲' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('article')).toHaveCount(2)
+  await page.getByRole('searchbox').focus()
+  await page.keyboard.type('skyline')
+  await expect(page.getByRole('article')).toHaveCount(1)
+})
+
+test('hover scales only the artwork, and only for a fine pointer', async ({ page }) => {
+  await page.goto('/')
+  const card = page.getByRole('article').first()
+  const image = card.locator('img')
+  await card.scrollIntoViewIfNeeded()
+  await settled(page)
+  const before = await card.boundingBox()
+  await card.hover()
+  if (await finePointer(page)) await expect.poll(() => scaleOf(image)).toBeCloseTo(1.045, 3)
+  else {
+    await page.waitForTimeout(700)
+    expect(await scaleOf(image)).toBe(1)
+  }
+  expect(await card.boundingBox()).toEqual(before)
+  expect(await transformOf(card)).toBe('none')
+})
+
+test('pressing a control scales it to 0.96 and releases back', async ({ page }) => {
+  await page.goto('/')
+  for (const control of [page.getByRole('button', { name: '遊戲' }), page.locator('a.project-cta').first()]) {
+    await control.scrollIntoViewIfNeeded()
+    await settled(page)
+    await control.hover()
+    await page.mouse.down()
+    await expect.poll(() => scaleOf(control)).toBeCloseTo(0.96, 3)
+    await page.mouse.move(2, 2) // leave before releasing, so the link is not followed
+    await page.mouse.up()
+    await expect.poll(() => scaleOf(control)).toBe(1)
+  }
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.hud-tab')!).getPropertyValue('-webkit-tap-highlight-color'))).toBe('rgba(0, 0, 0, 0)')
+})
+
+test('background drifts on a 22s cycle and reduced motion stops it and the scaling', async ({ page }) => {
+  await page.goto('/')
+  const ambient = page.locator('.app-bg__ambient')
+  const animation = () => ambient.evaluate(el => [getComputedStyle(el).animationName, getComputedStyle(el).animationDuration])
+  expect(await animation()).toEqual(['ambient-drift', '22s'])
+  expect(await page.locator('.app-bg').evaluate(el => getComputedStyle(el).position)).toBe('fixed')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect((await animation())[0]).toBe('none')
+  const card = page.getByRole('article').first()
+  await card.hover()
+  await page.waitForTimeout(100)
+  expect(await scaleOf(card.locator('img'))).toBe(1)
+  const tab = page.getByRole('button', { name: '遊戲' })
+  await tab.hover()
+  await page.mouse.down()
+  await page.waitForTimeout(100)
+  expect(await scaleOf(tab)).toBe(1)
+  await page.mouse.move(2, 2)
+  await page.mouse.up()
+})
+
+test('background motion can be switched off in the site config', async ({ page }) => {
+  const source = readFileSync(new URL('../../src/config/site.ts', import.meta.url), 'utf8')
+  const edited = source.replace('backgroundMotion: true', 'backgroundMotion: false').replace(/\} as const[\s\S]*$/, '}')
+  expect(edited).toContain('backgroundMotion: false')
+  await overrideConfig(page, 'site.ts', edited)
+  await page.goto('/')
+  await expect(page.locator('.app-bg')).toBeAttached()
+  expect(await page.locator('.app-bg__ambient').evaluate(el => getComputedStyle(el).animationName)).toBe('none')
+})
+
+test('safe-area insets pad the header, content and footer', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/)
+  const inset = (name: string) => page.evaluate(property => getComputedStyle(document.documentElement).getPropertyValue(property).trim(), name)
+  expect(await inset('--safe-left')).toBe('0px') // env(safe-area-inset-left) resolved
+  const edges = () => page.evaluate(() => {
+    const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+    const footer = document.querySelector('footer')!
+    return {
+      brand: rect('.brand').left, title: rect('h1').left, brandTop: rect('.brand').top,
+      right: innerWidth - rect('.site-footer a').right, bottom: parseFloat(getComputedStyle(footer).paddingBottom),
+    }
+  })
+  await settled(page)
+  const before = await edges()
+  // A device insets either the short edges (portrait) or the long ones (landscape), so each pair is checked alone.
+  const withInsets = async (insets: Record<string, string>) => {
+    await page.evaluate(values => {
+      for (const side of ['top', 'right', 'bottom', 'left']) document.documentElement.style.removeProperty(`--safe-${side}`)
+      for (const [side, value] of Object.entries(values)) document.documentElement.style.setProperty(`--safe-${side}`, value)
+    }, insets)
+    return edges()
+  }
+  const portrait = await withInsets({ top: '24px', bottom: '20px' })
+  expect(portrait.brandTop - before.brandTop).toBeCloseTo(24, 0)
+  expect(portrait.bottom - before.bottom).toBeCloseTo(20, 0)
+  const landscape = await withInsets({ left: '40px', right: '32px' })
+  expect(landscape.brand - before.brand).toBeCloseTo(40, 0)
+  expect(landscape.title - before.title).toBeCloseTo(40, 0)
+  expect(landscape.right - before.right).toBeCloseTo(32, 0)
+  expect(await noOverflow(page)).toBe(true)
+})
+
+test('a failed artwork shows a tidy fallback instead of a broken image', async ({ page }) => {
+  await page.route('**/images/ice-blue/skyline-*', route => route.abort())
+  await page.goto('/')
+  const card = page.getByRole('article').first()
+  await expect(card.locator('.artwork__fallback')).toBeVisible()
+  await expect(card.locator('img')).toHaveCount(0)
+  await expect(card.getByRole('heading', { name: 'Skyline Rush' })).toBeVisible()
+  await expect(page.getByRole('article').nth(1).locator('img')).toHaveCount(1)
+  const box = await card.locator('.artwork').boundingBox()
+  const other = await page.getByRole('article').nth(1).locator('.artwork').boundingBox()
+  expect(box!.height).toBeCloseTo(other!.height, 0)
+  expect(await noOverflow(page)).toBe(true)
+})
+
+test('resizing and rotating keeps the layout valid and swaps the artwork variant', async ({ page }) => {
+  await page.goto('/')
+  const { width, height } = page.viewportSize()!
+  for (const [w, h] of [[height, width], [width, height], [Math.max(320, Math.round(width * 0.62)), height]]) {
+    await page.setViewportSize({ width: w, height: h })
+    const variant = variantFor(w, h)
+    const sources = await loadedSources(page)
+    expect(sources[0]).toMatch(new RegExp(projects[0].images[variant].src + '$'))
+    expect(await noOverflow(page)).toBe(true)
+    await expect(page.getByRole('article')).toHaveCount(4)
+  }
+})
+
+test('the locale switch changes text, title and lang, and is remembered', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
+  await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
+  const english = page.getByRole('button', { name: /English/ })
+  await expect(english).toHaveAttribute('aria-pressed', 'false')
+  await english.click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(english).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { name: 'Games' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Taiwan Election Watch' })).toBeVisible()
+  await expect(page).toHaveTitle(en.meta.title)
+  await expect(page.locator('meta[name=description]')).toHaveAttribute('content', en.meta.description)
+  await expect(page.getByRole('searchbox', { name: 'Search projects' })).toHaveAttribute('placeholder', 'Search projects…')
+  await expect(page.getByRole('img', { name: /white supercar/ })).toBeVisible()
+  await page.getByRole('searchbox').fill('racing')
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await page.getByRole('searchbox').fill('')
+  expect(await noOverflow(page)).toBe(true) // English labels are the longer ones
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('heading', { name: 'Games' })).toBeVisible()
+  await page.getByRole('button', { name: /繁體中文/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
+  await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
+})
+
+test('a tab with zero projects is absent, and so is All when one tab remains', async ({ page }) => {
+  const without = (...ids: string[]) => 'export const projects = ' + JSON.stringify(projects.map(p => ({ ...p, enabled: !ids.includes(p.id) })))
+  const tabs = page.getByRole('navigation', { name: '作品分類' }).getByRole('button')
+
+  await overrideConfig(page, 'projects.ts', without('election-watch'))
+  await page.goto('/')
+  await expect(tabs).toHaveText(['全部', '遊戲', '個人檔案'])
+  await expect(page.locator('main section')).toHaveCount(2)
+  await expect(page.locator('#other')).toHaveCount(0)
+  await expect(page.getByRole('article')).toHaveCount(3)
+
+  await page.unrouteAll()
+  await overrideConfig(page, 'projects.ts', without('election-watch', 'personal-profile'))
+  await page.goto('/')
+  await expect(tabs).toHaveText(['遊戲'])
+  await expect(tabs).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('article')).toHaveCount(2)
+})
+
+test('tab icons render when they load and leave no trace when they fail', async ({ page }) => {
+  const iconFiles = '**/images/ui/tab-*.webp'
+  await page.route(iconFiles, route => route.abort())
+  await page.goto('/')
+  const tab = page.getByRole('button', { name: '遊戲' })
+  const icons = page.locator('.hud-tab img')
+  await expect(icons.locator('visible=true')).toHaveCount(0)
+  const textOnly = (await tab.boundingBox())!.width
+
+  await page.unroute(iconFiles)
+  await page.reload()
+  await expect(tab.locator('img')).toBeVisible()
+  await expect(tab.locator('img')).toHaveAttribute('alt', '')
+  expect((await tab.locator('img').boundingBox())!.width).toBeLessThanOrEqual(24)
+  expect((await tab.boundingBox())!.width).toBeGreaterThanOrEqual(textOnly)
+  expect(await noOverflow(page)).toBe(true)
+})
+
+test('the footer shows the package version once', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('footer')).toContainText('v' + version)
+  await expect(page.getByText('v' + version, { exact: true })).toHaveCount(1)
+})
+
+test('category tabs wrap into even rows, never leaving one tab alone', async ({ page }) => {
+  await page.goto('/')
+  await settled(page)
+  const tops = await page.locator('.hud-tab').evaluateAll(tabs => tabs.map(tab => Math.round(tab.getBoundingClientRect().top)))
+  const rows = [...new Set(tops)].map(top => tops.filter(value => value === top).length)
+  expect(new Set(rows).size, `tabs per row: ${rows.join('+')}`).toBe(1)
+})
+
+test('tab icons reserve their space while loading, so the row never reflows', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/images/ui/tab-*.webp', async route => { await held; await route.continue() })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  const tabs = page.locator('.hud-tab')
+  await expect(tabs.first()).toBeVisible()
+  const widths = () => tabs.evaluateAll(all => all.map(tab => tab.getBoundingClientRect().width))
+  const before = await widths()
+  release()
+  await expect(tabs.first().locator('.hud-icon')).toBeVisible()
+  expect(await widths()).toEqual(before)
 })

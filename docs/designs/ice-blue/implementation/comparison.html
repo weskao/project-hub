@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Hub · Ice Blue 實作視覺驗收比較</title>
+<style>
+:root{font-family:Inter,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#eaf5ff;background:#080e18;--accent:#9ed7ff;--line:#d0ecff20;--muted:#b1c6d8;line-height:1.65}
+*{box-sizing:border-box}
+body{margin:0;overflow-wrap:anywhere;background:radial-gradient(ellipse 70% 17% at 90% 0,#203f5b,transparent),#080e18}
+main{width:min(1200px,100% - 32px);margin:auto;padding:32px 0 72px}
+a{color:var(--accent);text-underline-offset:4px}
+h1{font-size:clamp(28px,5vw,52px);line-height:1.15;letter-spacing:-.045em;margin:0 0 12px;font-family:Georgia,"PingFang TC",serif;font-weight:600}
+h1 span,h2{color:var(--accent)}
+h2{font-size:24px;margin:0 0 12px;color:#f1f7ff}
+h3{font-size:18px;margin:20px 0 8px}
+p,li{color:var(--muted)}
+header{padding:20px 0 24px;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:10px;font-size:14px}
+nav a{padding:8px 14px;border-radius:999px;background:#9ed7ff0d;text-decoration:none}
+nav a:hover{background:#9ed7ff22}
+section{margin-top:44px}
+figure{margin:0;min-width:0}
+figcaption{font-size:14px;color:var(--muted);padding:8px 0 12px}
+img,video{display:block;max-width:100%;height:auto;border-radius:12px;background:#0b1422;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-bottom:36px}
+.pair h3{grid-column:1/-1;margin:0}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:#9ed7ff14;color:var(--accent);margin-bottom:6px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;color:#dbeaf8}
+th{color:var(--accent);background:#9ed7ff0d;font-weight:600}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;color:#cfe9ff}
+.notice{border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:#9ed7ff0a;margin:12px 0}
+.notice p{margin:0}
+video{width:100%}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:720px){.pair{grid-template-columns:1fr}.pair h3{margin-bottom:0}main{width:calc(100% - 24px)}}
+</style></head>
+<body><main>
+<header><h1>Project Hub <span>Ice Blue</span> 實作驗收比較</h1>
+<p>設計構想圖（<code>../previews/</code>）與實際 Vue 3 應用程式截圖（<code>./</code>）的對照。截圖由 <code>scripts/capture-implementation.mjs</code> 以 Chromium（Playwright）對 Vite 開發伺服器產生，全頁、deviceScaleFactor 1。</p>
+<nav><a href="#refs">構想圖</a><a href="#impl">實作截圖</a><a href="#compare">並排比較</a><a href="#states">Hover / Press</a><a href="#video">互動影片</a><a href="#diff">已知差異</a><a href="#rwd">RWD 驗證</a><a href="#anim">動效驗證</a><a href="#perf">效能觀察</a><a href="#todo">未驗證</a><a href="../plan.html">返回計劃書</a></nav></header>
+
+<section id="refs"><h2>原始構想圖</h2><p>來自 <code>docs/designs/ice-blue/previews/</code>，為 HTML 概念原型的全頁截圖。</p><div class="grid">
+<figure><img loading="lazy" src="../previews/desktop.webp" width="1440" height="1296" alt="構想圖：桌面 1440 寬全頁，雙欄遊戲卡與兩張次要作品卡"><figcaption>Desktop · 1440 × 1296</figcaption></figure>
+<figure><img loading="lazy" src="../previews/tablet.webp" width="820" height="1366" alt="構想圖：平板直向 820 寬全頁"><figcaption>Tablet portrait · 820 × 1366</figcaption></figure>
+<figure><img loading="lazy" src="../previews/tablet-landscape.webp" width="1024" height="1349" alt="構想圖：平板橫向 1024 寬全頁"><figcaption>Tablet landscape · 1024 × 1349</figcaption></figure>
+<figure><img loading="lazy" src="../previews/mobile-portrait.webp" width="390" height="2346" alt="構想圖：手機直向 390 寬單欄全頁"><figcaption>Mobile portrait · 390 × 2346</figcaption></figure>
+<figure><img loading="lazy" src="../previews/mobile-landscape.webp" width="844" height="1193" alt="構想圖：手機橫向 844 寬全頁"><figcaption>Mobile landscape · 844 × 1193</figcaption></figure>
+<figure><img loading="lazy" src="../previews/foldable-cover.webp" width="320" height="2164" alt="構想圖：摺疊手機外螢幕 320 寬全頁"><figcaption>Foldable cover · 320 × 2164</figcaption></figure>
+<figure><img loading="lazy" src="../previews/foldable-open.webp" width="720" height="1301" alt="構想圖：摺疊手機展開 720 寬全頁"><figcaption>Foldable open · 720 × 1301</figcaption></figure>
+</div></section>
+
+<section id="impl"><h2>實際 Vue 實作截圖</h2><p>來自 <code>src/</code> 的真實應用（版本 0.2.0，繁體中文介面），Chromium 全頁截圖。</p><div class="grid">
+<figure><a href="desktop.webp"><img loading="lazy" src="./desktop.webp" width="1440" height="1388" alt="實作：桌面 1440 寬全頁，HUD 切角面板、圖示分類頁籤與頁首音樂、音效、語言切換"></a><figcaption>Desktop · 1440 × 1388</figcaption></figure>
+<figure><a href="tablet-portrait.webp"><img loading="lazy" src="./tablet-portrait.webp" width="820" height="1477" alt="實作：平板直向 820 寬全頁，雙欄卡片"></a><figcaption>Tablet portrait · 820 × 1477</figcaption></figure>
+<figure><a href="tablet-landscape.webp"><img loading="lazy" src="./tablet-landscape.webp" width="1024" height="1473" alt="實作：平板橫向 1024 寬全頁"></a><figcaption>Tablet landscape · 1024 × 1473</figcaption></figure>
+<figure><a href="mobile-portrait.webp"><img loading="lazy" src="./mobile-portrait.webp" width="390" height="2579" alt="實作：手機直向 390 寬單欄全頁，頁首兩列、分類頁籤兩欄"></a><figcaption>Mobile portrait · 390 × 2579</figcaption></figure>
+<figure><a href="mobile-landscape.webp"><img loading="lazy" src="./mobile-landscape.webp" width="844" height="1291" alt="實作：手機橫向 844 寬全頁"></a><figcaption>Mobile landscape · 844 × 1291</figcaption></figure>
+<figure><a href="foldable-cover.webp"><img loading="lazy" src="./foldable-cover.webp" width="320" height="2420" alt="實作：摺疊手機外螢幕 320 寬全頁，品牌名稱隱藏只剩 WK 標誌"></a><figcaption>Foldable cover · 320 × 2420</figcaption></figure>
+<figure><a href="foldable-open.webp"><img loading="lazy" src="./foldable-open.webp" width="720" height="1411" alt="實作：摺疊手機展開 720 寬全頁，搜尋欄與頁籤同列"></a><figcaption>Foldable open · 720 × 1411</figcaption></figure>
+</div>
+<div class="notice"><p>全頁截圖中，固定定位（<code>position: fixed</code>）的背景只有一個 viewport 高，因此在桌面圖約 y=900、手機橫向圖約 y=390 處可見背景光暈邊界。這是全頁擷取的副作用，實際瀏覽時背景會跟著畫面。</p></div></section>
+
+<section id="compare"><h2>並排比較（左：構想圖，右：實作）</h2><p>窄螢幕會改為上下堆疊。</p>
+<div class="pair"><h3>Desktop · 1440</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/desktop.webp" width="1440" height="1296" alt="構想圖：桌面全頁"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./desktop.webp" width="1440" height="1388" alt="實作：桌面全頁"></figure></div>
+<div class="pair"><h3>Tablet portrait · 820</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/tablet.webp" width="820" height="1366" alt="構想圖：平板直向全頁"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./tablet-portrait.webp" width="820" height="1477" alt="實作：平板直向全頁"></figure></div>
+<div class="pair"><h3>Tablet landscape · 1024</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/tablet-landscape.webp" width="1024" height="1349" alt="構想圖：平板橫向全頁"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./tablet-landscape.webp" width="1024" height="1473" alt="實作：平板橫向全頁"></figure></div>
+<div class="pair"><h3>Mobile portrait · 390</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/mobile-portrait.webp" width="390" height="2346" alt="構想圖：手機直向全頁"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./mobile-portrait.webp" width="390" height="2579" alt="實作：手機直向全頁"></figure></div>
+<div class="pair"><h3>Mobile landscape · 844</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/mobile-landscape.webp" width="844" height="1193" alt="構想圖：手機橫向全頁"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./mobile-landscape.webp" width="844" height="1291" alt="實作：手機橫向全頁"></figure></div>
+<div class="pair"><h3>Foldable cover · 320</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/foldable-cover.webp" width="320" height="2164" alt="構想圖：摺疊外螢幕全頁"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./foldable-cover.webp" width="320" height="2420" alt="實作：摺疊外螢幕全頁"></figure></div>
+<div class="pair"><h3>Foldable open · 720</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/foldable-open.webp" width="720" height="1301" alt="構想圖：摺疊展開全頁"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./foldable-open.webp" width="720" height="1411" alt="實作：摺疊展開全頁"></figure></div>
+</section>
+
+<section id="states"><h2>Hover / Press 比較</h2><p>桌面 1440 × 900，第一張遊戲卡。Hover：滑鼠停在封面；Press：滑鼠在「開始遊玩」按鈕上按住不放。</p>
+<div class="pair"><h3>Hover</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/hover.webp" width="587" height="523" alt="構想圖：滑鼠 hover 時封面放大"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./hover.webp" width="635" height="589" alt="實作：滑鼠 hover 時封面放大，卡片邊緣亮起"></figure></div>
+<div class="pair"><h3>Press</h3>
+<figure><span class="tag">構想圖</span><img loading="lazy" src="../previews/press.webp" width="587" height="523" alt="構想圖：CTA 按壓縮小"></figure>
+<figure><span class="tag">實作</span><img loading="lazy" src="./press.webp" width="635" height="589" alt="實作：按住開始遊玩按鈕時縮小"></figure></div>
+<p>構想圖只截取卡片內部（無邊框）；實作圖多保留約 12–24px 邊距，因此可見切角邊框與頁面背景。</p></section>
+
+<section id="video"><h2>互動影片</h2><p>約 16 秒：背景漂移、滑鼠掃過兩張遊戲卡、按住分類頁籤、逐一切換分類、輸入並清除搜尋字、視窗縮放至 820 × 1180 與 390 × 844。縮放後畫面停在影片左上角，其餘為 Playwright 錄影的灰色填充，並非網站問題。</p>
+<video controls preload="none" width="1440" height="900"><source src="./interaction.webm" type="video/webm">您的瀏覽器不支援 WebM 影片，<a href="interaction.webm">直接開啟檔案</a>。</video></section>
+
+<section id="diff"><h2>已知視覺差異</h2><div class="wrap"><table><thead><tr><th>項目</th><th>構想圖</th><th>實作</th><th>原因</th></tr></thead><tbody>
+<tr><td>分類頁籤與按鈕</td><td>膠囊形，頁籤在同一個膠囊容器內</td><td>切角 HUD 面板，帶圖示，選取時有角標與底線</td><td>擁有者後續指示改用科幻 HUD 風格</td></tr>
+<tr><td>卡片與搜尋欄</td><td>23px 圓角、膠囊搜尋欄</td><td>切角面板，搜尋欄左側有放大鏡圖示</td><td>同上，統一 HUD 形狀</td></tr>
+<tr><td>頁首工具</td><td>僅 GitHub 連結</td><td>新增音樂、音效開關與中／EN 語言切換</td><td>新增功能（背景音樂、音效、英文語系）</td></tr>
+<tr><td>品牌標誌</td><td>serif「WK」字樣加分隔線</td><td>方形 HUD 面板內的 WK 單字標</td><td>配合 HUD 形狀</td></tr>
+<tr><td>英文語系</td><td>無</td><td>可切換 EN，所有文案由 i18n 提供</td><td>新增功能</td></tr>
+<tr><td>卡片資訊</td><td>副標、標題、一行說明、按鈕</td><td>另有技術標籤列（Vue · Three.js 等）、副標使用等寬字、區塊標題旁有 GAMES／PROFILE 標記與兩位數計數</td><td>配置驅動的目錄資料與 HUD 排版</td></tr>
+<tr><td>次要卡的主按鈕</td><td>冰藍膠囊</td><td>深色 HUD 面板（只有遊戲卡使用亮冰藍按鈕）</td><td>區分主次動作</td></tr>
+<tr><td>手機直向</td><td>頁首單列、頁籤單列膠囊、CTA 橫向拉滿</td><td>頁首兩列（品牌 + 工具）、頁籤兩欄網格、CTA 為自動寬度</td><td>新增的頁首工具需要空間；四個含圖示頁籤改兩欄</td></tr>
+<tr><td>摺疊外螢幕（320）</td><td>顯示「Wes Kao」名稱</td><td>名稱隱藏，只剩 WK 標誌</td><td>寬度小於 360px 時隱藏，騰出頁首空間</td></tr>
+<tr><td>摺疊展開（720）</td><td>頁籤與搜尋欄同列</td><td>頁籤與搜尋欄同列，搜尋欄縮窄填滿剩餘寬度</td><td>與構想一致；初版曾換列，已修正（見下方）</td></tr>
+<tr><td>字型</td><td>粗體襯線標題、Inter 內文</td><td>較細襯線標題、等寬副標與標籤</td><td>字型堆疊與設計稿不同（未逐一核對實際字型檔）</td></tr>
+<tr><td>背景</td><td>弧線與封面浮水印</td><td>另加 WK 大字浮水印、緩慢漂移光暈</td><td>實作的背景動效</td></tr>
+<tr><td>頁尾</td><td>「© Wes Kao」與 GitHub Profile</td><td>含年份、版本號（v0.2.0）</td><td>配置功能開關 <code>version</code></td></tr>
+<tr><td>頁面高度</td><td>桌面 1296、手機直向 2346</td><td>桌面 1388、手機直向 2579</td><td>多出的標籤列、區塊標題與較大間距</td></tr>
+</tbody></table></div>
+<h3>本輪觀察到的小問題</h3><ul>
+<li>已修正：初版在寬 680–740 時，頁籤圖示載入後變寬，把搜尋欄擠到下一列並造成 56px 版面位移。現在圖示載入期間先保留位置，搜尋欄可縮窄留在頁籤列；寬度低於 680 且放不下時，搜尋欄換列並填滿整列。</li>
+<li><code>foldable-cover.webp</code>（頁尾，約 y=2395）：「GitHub Profile」換到版權列下方並靠右，單獨一行。</li>
+<li>未見文字裁切、元素重疊、圖片破圖或橫向溢出的缺陷（七個 viewport 的截圖皆已目視檢查）。</li>
+</ul></section>
+
+<section id="rwd"><h2>響應式驗證（實測）</h2><p>Headless Chromium、Vite 開發伺服器。「溢出」＝ <code>document.documentElement.scrollWidth ≤ innerWidth</code>。「封面版本」＝ 卡片圖片實際 <code>currentSrc</code> 與初次載入的圖片請求。</p><div class="wrap"><table><thead><tr><th>Viewport</th><th>scrollWidth / innerWidth</th><th>溢出檢查</th><th>下載的封面版本</th><th>封面請求大小（4 張）</th></tr></thead><tbody>
+<tr><td>Desktop 1440 × 900</td><td>1440 / 1440</td><td>通過</td><td>desktop</td><td>336,694 B</td></tr>
+<tr><td>Tablet portrait 820 × 1180</td><td>820 / 820</td><td>通過</td><td>tablet</td><td>281,426 B</td></tr>
+<tr><td>Tablet landscape 1024 × 768</td><td>1024 / 1024</td><td>通過</td><td>tablet</td><td>281,426 B</td></tr>
+<tr><td>Mobile portrait 390 × 844</td><td>390 / 390</td><td>通過</td><td>mobile</td><td>291,152 B</td></tr>
+<tr><td>Mobile landscape 844 × 390</td><td>844 / 844</td><td>通過</td><td>desktop</td><td>336,694 B</td></tr>
+<tr><td>Foldable cover 320 × 720</td><td>320 / 320</td><td>通過</td><td>mobile</td><td>291,152 B</td></tr>
+<tr><td>Foldable open 720 × 900</td><td>720 / 720</td><td>通過</td><td>tablet</td><td>281,426 B</td></tr>
+</tbody></table></div>
+<p>每個 viewport 對每件作品只下載一個版本（共 4 個封面請求，沒有同一作品的兩個版本）。<code>audio/bgm.m4a</code> 在七個 viewport 的載入與捲動過程中皆未被請求。</p></section>
+
+<section id="anim"><h2>動效驗證（實測，桌面 1440 × 900）</h2><div class="wrap"><table><thead><tr><th>項目</th><th>量測值</th></tr></thead><tbody>
+<tr><td>第一張卡封面 hover 的 computed transform</td><td><code>matrix(1.045, 0, 0, 1.045, 0, 0)</code>（靜止為 <code>none</code>）</td></tr>
+<tr><td>「開始遊玩」按鈕按住時</td><td><code>matrix(0.96, 0, 0, 0.96, 0, 0)</code>（靜止與 hover 為 <code>none</code>）</td></tr>
+<tr><td>分類頁籤按住時</td><td><code>matrix(0.96, 0, 0, 0.96, 0, 0)</code></td></tr>
+<tr><td>無限循環動畫數（一般）</td><td>2（<code>document.getAnimations()</code> 共 7 個）</td></tr>
+<tr><td>無限循環動畫數（<code>reducedMotion: 'reduce'</code>）</td><td>0（動畫總數 0）</td></tr>
+</tbody></table></div></section>
+
+<section id="perf"><h2>效能觀察</h2>
+<div class="notice"><p>以下為桌面電腦上的 headless Chromium 量測，不是實體裝置結果。傳輸大小為 Vite 開發伺服器未壓縮的回應大小，正式環境另有壓縮。</p></div>
+<div class="wrap"><table><thead><tr><th>項目</th><th>數值</th></tr></thead><tbody>
+<tr><td>初次載入圖片請求（含 6 個 UI 圖示 25,522 B）</td><td>desktop／手機橫向 362,216 B；tablet／摺疊展開 306,948 B；mobile／摺疊外螢幕 316,674 B</td></tr>
+<tr><td>捲到頁底後新增請求</td><td>六個 viewport 為 0；摺疊外螢幕有 4 個對相同 mobile 封面的重複請求（各 127 B，僅標頭，無新版本）</td></tr>
+<tr><td>CLS（<code>layout-shift</code>，載入期間）</td><td>desktop 0、mobile portrait 0（各 5 次）；其餘單次量測 0；foldable open 修正前為 0.0352，修正後為 0</td></tr>
+<tr><td>CLS 修正後複測</td><td>寬 680、700、720、740、760 各 5 次，開發伺服器與正式建置（<code>vite preview</code>）皆為 0；修正前 680–740 為 0.0352</td></tr>
+<tr><td>正式建置 JS</td><td>150.58 kB（gzip 56.22 kB）</td></tr>
+<tr><td>正式建置 CSS</td><td>21.23 kB（gzip 5.53 kB）</td></tr>
+<tr><td>正式建置 index.html</td><td>0.83 kB（gzip 0.54 kB）</td></tr>
+<tr><td><code>public/images/ice-blue</code></td><td>906,046 B</td></tr>
+<tr><td><code>public/images/ui</code></td><td>23,926 B</td></tr>
+<tr><td><code>public/audio</code></td><td>439,220 B</td></tr>
+</tbody></table></div>
+<p>備註：四張封面在初次載入（未捲動）就全部下載，因為 Chromium 對 <code>loading="lazy"</code> 的預載距離涵蓋了整頁；因此「捲動後新增」為 0 不代表延遲載入沒有作用於更長的頁面。</p></section>
+
+<section id="todo"><h2>未驗證項目</h2><ul>
+<li>實體 iPhone、Android 手機、摺疊手機與平板（所有結果皆為 viewport 模擬）</li>
+<li>WebKit（Safari）與 Firefox，只測了 Chromium</li>
+<li>hinge／viewport-segment 摺線版面</li>
+<li>音訊實際播放與聽感（只確認載入時不請求 <code>bgm.m4a</code>）</li>
+<li>電池、發熱與實體裝置的畫面更新率</li>
+</ul></section>
+</main></body></html>
