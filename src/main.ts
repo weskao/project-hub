@@ -8,7 +8,8 @@ import './styles/base.css'
 import './styles/hud.css'
 
 for (const [state, path] of Object.entries(site.cursors)) {
-  document.documentElement.style.setProperty(`--cursor-${state}`, `url("${asset(path)}")`)
+  const url = new URL(asset(path), document.baseURI)
+  document.documentElement.style.setProperty(`--cursor-${state}`, `url("${url.href}")`)
 }
 
 createApp(App).use(i18n).mount('#app')
