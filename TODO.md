@@ -32,7 +32,7 @@
 - [x] 檢查打包大小及圖源實際請求；手機橫向依量測需要新增小尺寸寬圖 srcset。（量測結果：手機橫向 844 寬使用 desktop 圖，四張共 337 KB；未新增額外寬圖。）
 - [x] 擴充 Playwright：七個 viewport、正確 currentSrc、互動與 overflow、鍵盤操作。
 - [ ] Chrome、Safari/WebKit、Firefox 驗收；使用實機 iPhone、Android、摺疊手機與平板測試安全區及觸控。
-- [ ] npm test、npm run build、npm run test:e2e 通過；手動執行 GitHub Actions CI。（本機 npm test 59/59、build、e2e 133/133 通過；GitHub Actions 尚未成功執行，維持未勾選。）
+- [ ] npm test、npm run build、npm run test:e2e 通過；手動執行 GitHub Actions CI。（本機 `make verify` 通過，含 59 項單元測試、建置及 217 項 Chromium E2E 測試；仍待手動執行 CI。）
 - [x] 擷取實際 Vue 畫面並與本次概念圖逐裝置比較。
 - [x] 更新 README、版本與 CHANGELOG，維持 private repository；未經授權不部署。
 
@@ -41,7 +41,7 @@
 ### 設定檔與可維護性
 - [x] 所有連結、開關、分頁、作品、音訊設定集中於 `src/config/*.ts`，元件內無寫死網址。
 - [x] 作品、分頁、次要連結、功能皆有 `enabled` 開關；可顯示作品數為 0 的分頁整個隱藏。
-- [x] `make check-links` 以未登入身分驗證所有啟用中的對外連結。（指令可用；目前 9 個連結中 6 個可達，見下方待決事項。）
+- [x] `make check-links` 以未登入身分驗證所有啟用中的對外連結。（7 個連結皆回傳 HTTP 200。）
 - [x] i18n（zh-TW、en）與語系切換；長標籤不破版。
 
 ### 視覺與動態
@@ -68,10 +68,10 @@
 - [x] `make dev` / `make verify` 等指令介面；Vercel 與 GitHub Pages 部署準備（不實際部署）。
 - [x] 專案 `CLAUDE.md`、`ARCHITECTURE.md`、`DESIGN.md` 與專案 skills。
 - [x] 視覺比對：`docs/designs/ice-blue/implementation/` 實際截圖與 `comparison.html`，`plan.html` 加上連結。
-- [ ] CI 驗證：工作分支的 GitHub Actions 通過。（未能執行：GitHub 回報「recent account payments have failed or your spending limit needs to be increased」，job 未啟動；需擁有者處理 Billing 後重跑。）
+- [ ] CI 驗證：工作分支的 GitHub Actions 通過。（最近一次結束的 `develop` CI 因 GitHub Billing 限制未啟動 job，仍待成功執行。）
 - [x] 合併至 `develop` 並推送（不合併 `main`、不開 PR、不公開部署）。
 - [ ] 實機驗收：iPhone、Android、摺疊手機、平板（無實機時維持未勾選）。
-- [ ] 對外連結：Eclipse Survivors 網站與 repo、Personal Profile v0.7.1 release 未登入時回傳 404（來源 repo 為 private）；由擁有者決定公開或於 `src/config/projects.ts` 設為 `enabled: false`。
+- [x] 對外連結：Eclipse Survivors 改用 Vercel 公開網站，移除 Eclipse Survivors repo 與 Personal Profile 舊版 release 的次要連結。`make check-links` 確認目前所有 7 個啟用中的連結皆可未登入存取。
 - [ ] 音訊聽感驗收：背景音樂與介面音效實際播放的音量與風格（自動化測試不涵蓋）。
 - [x] 使用 `make audit-ui` 稽核 11 種寬度的溢出、裁切、遮擋與觸控目標。
 
