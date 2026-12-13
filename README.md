@@ -1,62 +1,100 @@
-# Wes Kao · Project Hub
+<p align="center">
+  <img src="public/images/meta/icon-192.png" alt="Project Hub 圖示" width="96" height="96">
+</p>
 
-個人作品的統一入口，以遊戲優先、個人檔案及其他作品分區呈現。這是私人原始碼儲存庫，不會自動公開部署。
+<h1 align="center">作品總覽｜Project Hub</h1>
 
-## 畫面預覽
+<p align="center"><strong>在同一個入口玩遊戲、試工具，探索 Wes Kao 的個人作品。</strong></p>
 
-[桌面版（1440px）](docs/screenshots/desktop.webp) · [手機版（390px）](docs/screenshots/mobile.webp)
+<p align="center">
+  <img src="https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&amp;logoColor=white" alt="Vue 3">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&amp;logoColor=white" alt="Vite">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9ed7ff" alt="MIT License"></a>
+</p>
 
-## 開發
+---
 
-Node.js 24+，使用 npm。常用指令可用 `make help` 查詢：
+Project Hub 是單頁作品入口，將瀏覽器遊戲、個人網站和其他專案放在一起。開啟作品前，可以先看封面、簡介和最新正式版號，再從卡片直接進入遊戲或網站。
+
+## 介面預覽
+
+### 繁體中文
+
+<p align="center">
+  <a href="docs/screenshots/desktop.webp"><img src="docs/screenshots/desktop.webp" alt="繁體中文桌面版，橫向並排顯示遊戲卡片" width="72%"></a>
+  <a href="docs/screenshots/mobile.webp"><img src="docs/screenshots/mobile.webp" alt="繁體中文手機版，分頁與搜尋位於單欄作品列表上方" width="22%"></a>
+</p>
+
+### English
+
+<p align="center">
+  <a href="docs/screenshots/desktop-en.webp"><img src="docs/screenshots/desktop-en.webp" alt="English desktop overview with Games, Profile, and Other sections" width="72%"></a>
+  <a href="docs/screenshots/mobile-en.webp"><img src="docs/screenshots/mobile-en.webp" alt="English mobile overview with category buttons and search above the first game card" width="22%"></a>
+</p>
+
+截圖由 Playwright Chromium 擷取本機的正式建置預覽。桌面圖呈現 1440px 寬的完整頁面，手機圖呈現 390px 寬的頁首到第一張作品卡片。點擊圖片可查看原尺寸。
+
+## 功能
+
+- **分類與搜尋**｜以遊戲、個人檔案與其他作品瀏覽，依目前語言搜尋作品名稱、說明或標籤。沒有可見作品的分類會自動隱藏。
+- **雙語介面**｜預設為繁體中文，可從頁首切換 English。瀏覽器會記住語言選擇。
+- **響應式版面**｜遊戲使用大幅封面，個人檔案與其他作品使用緊湊版卡片。封面會依裝置視窗選用桌面、平板或手機的本機 WebP。
+- **操作與音訊**｜支援鍵盤操作、可見焦點和系統減少動態效果偏好。背景音樂與介面音效可在頁首分別開關。
+
+## UI 設計
+
+Ice Blue 介面以深海軍藍為底，用冰藍描邊、切角和半透明面板呈現遊戲 HUD 的視覺風格。選中分頁以亮邊和暖色底線標示，遊戲卡片保留更大的封面空間。色彩、字體、間距和動態規則見 [設計規範](DESIGN.md)。
+
+## 本機開發
+
+使用 Vue 3、TypeScript、Vite、Vue I18n 與原生 CSS。需要 Node.js 24 和 npm。
 
 ```bash
-make dev          # 開發伺服器（預設 target，首次請先 npm ci）
-make phone        # 開發伺服器開放區網，用手機測試
-make test         # 單元測試（node --test）
-make e2e          # Playwright 瀏覽器測試（首次：npx playwright install chromium）
-make audit-ui     # UI 稽核：build 後檢查溢出、裁切、遮擋、重疊、<44px 觸控區（截圖存 ui-audit/）
-node scripts/capture-implementation.mjs <dev-server-url>   # 重拍 docs/designs/ice-blue/implementation/ 截圖與影片
-make build        # 型別檢查 + 產出 dist/
-make preview      # 預覽 dist/
-make check-links  # 檢查設定中的外部連結
-make verify       # 完整關卡：必要時安裝 → 測試 → build → e2e
+npm ci
+npm run dev
 ```
 
-## 設定
+要執行完整驗證，先安裝 Playwright Chromium，再執行測試與建置。
 
-可調整的內容都在 `src/config/*.ts`（連結、開關、分頁、作品、音訊），不必改元件：
+```bash
+npx playwright install chromium
+make verify
+```
 
-| 檔案 | 內容 |
+| 指令 | 用途 |
 | --- | --- |
-| `src/config/site.ts` | 網站資訊與功能開關 |
-| `src/config/categories.ts` | 分頁；沒有可見作品的分頁自動隱藏 |
-| `src/config/projects.ts` | 作品紀錄、連結與圖片路徑 |
-| `src/config/audio.ts` | 背景音樂與音效 |
+| `make phone` | 開放開發伺服器讓區網內的手機測試 |
+| `make build` / `make preview` | 產生並預覽 `dist/` |
+| `make check-links` | 檢查設定中的外部連結 |
+| `make audit-ui` | 檢查溢出、裁切、重疊與觸控目標，結果存於 `ui-audit/` |
+| `make help` | 列出其他指令 |
 
-文字在 `src/i18n/locales/*.json`。新增或隱藏作品／分頁、調整音訊的步驟見 `.claude/skills/`（`hub-add-project`、`hub-audio`）。結構與規則見 [ARCHITECTURE.md](ARCHITECTURE.md) 及 [CLAUDE.md](CLAUDE.md)。
+## 維護作品與設定
 
-## 封面來源
-
-全部使用使用者既有專案的素材，轉為本地 WebP，不依賴第三方圖床：
-
-| 作品 | 原始 repository 內路徑 |
+| 位置 | 內容 |
 | --- | --- |
-| Skyline Rush | [public/og-image.jpeg](https://github.com/weskao/skyline-rush/blob/main/public/og-image.jpeg) |
-| Eclipse Survivors | [assets/og-cover.png](https://github.com/weskao/eclipse-survivors/blob/main/assets/og-cover.png) |
-| 個人檔案 | [personal-website/public/og-image.jpg](https://github.com/weskao/personl_profile/blob/main/personal-website/public/og-image.jpg) |
-| 選舉觀測站 | [docs/screenshots/desktop.jpeg](https://github.com/weskao/taiwan-election-2026-dashboard/blob/main/docs/screenshots/desktop.jpeg) |
+| `src/config/site.ts` | 品牌、GitHub 連結、語言與功能開關 |
+| `src/config/categories.ts` | 分類、排序和卡片版型 |
+| `src/config/projects.ts` | 作品、標籤、外部連結和各裝置封面 |
+| `src/config/audio.ts` | 背景音樂及介面音效 |
+| `src/i18n/locales/*.json` | 繁體中文與英文文案 |
 
-## 部署
+新增作品時，在作品設定新增一筆紀錄、在兩份語系補上文案，並將各尺寸的 WebP 放進 `public/images/`。設定中的素材路徑使用 `images/…` 這類相對路徑，以便網站在子路徑下正確載入。結構和元件分工見 [專案架構](ARCHITECTURE.md)。
 
-尚未部署。Vercel（`vercel.json`）與 GitHub Pages（手動 workflow `deploy-pages.yml`）都已備妥，但任一方式都會讓網站公開，需經擁有者決定。步驟與回滾見 [docs/deploy.md](docs/deploy.md)。
+作品卡片的版本來自 `src/config/project-versions.json`。具備來源儲存庫讀取權限的 GitHub CLI 可執行 `npm run versions:sync`，全部查詢成功後才會寫入版本表。`Refresh project versions` workflow 可手動執行，也會從預設分支排程於台北時間 07:27 檢查，私有來源的讀取權限由 Actions secret `PROJECT_RELEASES_TOKEN` 提供。
 
-## CI
+## CI 與部署
 
-GitHub Actions CI 在推送 `develop`、`feature/**`、pull request 及手動觸發時執行；同一 ref 的舊執行會被取消，e2e 失敗時上傳 Playwright 報告。
+GitHub Actions 會在 `develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。專案儲存庫為私人，Vercel 和 GitHub Pages 的部署步驟見 [部署指南](docs/deploy.md)。
 
-## 作品版本
+## 授權與素材
 
-卡片顯示 GitHub 最新正式版，資料存於 `src/config/project-versions.json`。本機可用有權讀取來源 repo 的 GitHub CLI 執行 `npm run versions:sync`。查詢全部成功後才更新版本表。
+Project Hub 的程式碼採用 [MIT License](LICENSE)。遊戲封面以原專案的宣傳圖為參考，個人檔案與選舉觀測站則沿用原專案的圖像。封面皆以本機 WebP 提供，所附字型的授權檔位於 `src/styles/fonts/`。
 
-`Refresh project versions` workflow 可手動觸發，並在進入預設分支後每日台北時間 07:27 檢查。請在 Project Hub 設定 Actions secret `PROJECT_RELEASES_TOKEN`，使用對私有來源 `eclipse-survivors`、`personl_profile` 有 **Contents: Read-only** 權限的 fine-grained token。只有版本有變更時才執行完整測試並提交版本表。
+| 作品 | 原始素材 |
+| --- | --- |
+| Skyline Rush | [競速封面](https://github.com/weskao/skyline-rush/blob/main/public/og-image.jpeg) |
+| Eclipse Survivors | [遊戲封面](https://github.com/weskao/eclipse-survivors/blob/main/assets/og-cover.png) |
+| 個人檔案 | [個人網站封面](https://github.com/weskao/personl_profile/blob/main/personal-website/public/og-image.jpg) |
+| 選舉觀測站 | [桌面版截圖](https://github.com/weskao/taiwan-election-2026-dashboard/blob/main/docs/screenshots/desktop.jpeg) |
