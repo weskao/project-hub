@@ -292,7 +292,7 @@ test('resizing and rotating keeps the layout valid and swaps the artwork variant
   }
 })
 
-test('the locale switch changes text, title and lang, and is remembered', async ({ page }) => {
+test('the locale switch changes text, title and lang, and is remembered', async ({ page, hasTouch }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(page.getByRole('heading', { level: 1, name: '作品總覽' })).toBeVisible()
@@ -307,6 +307,10 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(language).toHaveAttribute('aria-expanded', 'true')
   await expect(chinese).toHaveAttribute('aria-pressed', 'true')
   await expect(chinese).toBeFocused()
+  await expect(chinese.locator('.locale__check')).toBeVisible()
+  await expect(english.locator('.locale__check')).toBeHidden()
+  await page.keyboard.press('Tab')
+  await expect(english).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(language).toBeFocused()
   await expect(english).toBeHidden()
@@ -315,6 +319,8 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   const [triggerBox, englishBox] = await Promise.all([language.boundingBox(), english.boundingBox()])
   expect(englishBox!.height).toBeGreaterThanOrEqual(44)
   expect(englishBox!.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height)
+  expect(englishBox!.x).toBeGreaterThanOrEqual(0)
+  expect(englishBox!.x + englishBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
   if (page.viewportSize()!.width < 360) {
     const brand = (await page.locator('.brand').boundingBox())!
     expect(Math.abs(brand.y - triggerBox!.y)).toBeLessThan(1)
@@ -324,7 +330,8 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(english).toBeHidden()
   await language.click()
   await expect(english).toHaveAttribute('aria-pressed', 'false')
-  await english.click()
+  if (hasTouch) await english.tap()
+  else await english.click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { level: 1, name: 'Project Hub' })).toBeVisible()
   await expect(page.getByText('Play a game, try a tool, and get to know me.')).toBeVisible()
@@ -348,10 +355,34 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(page.getByRole('heading', { name: 'Games' })).toBeVisible()
   await languageEn.click()
   await expect(english).toHaveAttribute('aria-pressed', 'true')
+  await expect(english.locator('.locale__check')).toBeVisible()
   await chinese.click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(page.getByRole('heading', { level: 1, name: '作品總覽' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
+})
+
+test('the locale dropdown animates both ways and respects reduced motion', async ({ page }) => {
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: '語言' })
+  const transitions = () => trigger.evaluate((button: HTMLButtonElement) => {
+    button.click()
+    return button.popoverTargetElement!.getAnimations()
+      .filter(animation => animation instanceof CSSTransition)
+      .map(animation => animation.transitionProperty)
+  })
+  const menu = page.locator('#locale-menu')
+
+  expect(await transitions()).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  await settled(page)
+  expect(await transitions()).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  await expect(menu).toBeHidden()
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await transitions()).toEqual([])
+  await expect(menu).toBeVisible()
+  expect(await transitions()).toEqual([])
+  await expect(menu).toBeHidden()
 })
 
 test('fine pointers get distinct cursors for the page, buttons, links, text and press', async ({ page }) => {

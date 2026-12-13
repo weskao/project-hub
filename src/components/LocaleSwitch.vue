@@ -26,6 +26,7 @@ function selectLanguage(code: Locale) {
     >
       <span class="locale__globe" aria-hidden="true" />
       <span aria-hidden="true">{{ $t(`locale.${locale}.short`) }}</span>
+      <span class="locale__chevron" aria-hidden="true" />
     </HudButton>
     <div
       id="locale-menu"
@@ -36,18 +37,21 @@ function selectLanguage(code: Locale) {
       :aria-label="$t('a11y.language')"
       @beforetoggle="open = $event.newState === 'open'"
     >
-      <HudButton
+      <button
         v-for="code in site.locales"
         :key="code"
+        type="button"
         class="locale__option"
+        data-sfx="press"
+        data-sfx-hover="hover"
         :lang="code"
         :aria-pressed="locale === code"
         :autofocus="locale === code"
         @click="selectLanguage(code)"
       >
-        {{ $t(`locale.${code}.name`) }}
-        <span class="locale__code" aria-hidden="true">{{ $t(`locale.${code}.short`) }}</span>
-      </HudButton>
+        <span>{{ $t(`locale.${code}.name`) }}</span>
+        <span class="locale__check" aria-hidden="true" />
+      </button>
     </div>
   </div>
 </template>
@@ -75,38 +79,106 @@ function selectLanguage(code: Locale) {
   border: 0;
   border-block: var(--edge-width) solid currentColor;
 }
+.locale__chevron {
+  flex: none;
+  inline-size: var(--cut-xs);
+  aspect-ratio: 1;
+  border: solid currentColor;
+  border-width: 0 var(--focus-width) var(--focus-width) 0;
+  color: var(--text-muted);
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform var(--dur-state) var(--ease-out);
+}
+[aria-expanded="true"] .locale__chevron { transform: translateY(25%) rotate(225deg); }
+
+@media (max-width: 359px) {
+  .locale__globe { display: none; }
+}
 
 .locale__menu {
+  --closed-transform: translateY(calc(-1 * var(--space-2))) scale(var(--press-scale));
+  --menu-duration: var(--dur-press);
   position: fixed;
   inset: auto;
   inset-block-start: calc(var(--header-height) + var(--safe-top) + var(--space-2));
   inset-inline-end: max(var(--gutter), calc((100vw - var(--shell-max)) / 2));
-  width: max-content;
+  inline-size: max-content;
+  min-inline-size: min(24ch, 100%);
+  max-inline-size: calc(100vw - 2 * var(--gutter) - var(--safe-left) - var(--safe-right));
+  max-block-size: 50dvh;
+  gap: var(--space-1);
+  overflow-y: auto;
   margin: 0;
   padding: var(--space-2);
-  border: var(--edge-width) solid var(--edge-strong);
+  border: var(--edge-width) solid var(--edge);
+  border-radius: var(--cut-md);
   background: var(--menu-surface);
   color: var(--text);
   box-shadow: var(--shadow-card);
-  transform-origin: top right;
-  transition: opacity var(--dur-state) var(--ease-out), transform var(--dur-state) var(--ease-out);
+  opacity: 0;
+  transform: var(--closed-transform);
+  transform-origin: right top;
+  pointer-events: none;
+  interactivity: inert;
+  transition:
+    opacity var(--menu-duration) var(--ease-out),
+    transform var(--menu-duration) var(--ease-out),
+    display var(--menu-duration) allow-discrete,
+    overlay var(--menu-duration) allow-discrete;
 }
 @supports (position-area: block-end) {
+  .locale { anchor-name: --locale-trigger; }
   .locale__menu {
     inset: auto;
+    position-anchor: --locale-trigger;
     position-area: block-end span-inline-start;
     justify-self: end;
     margin-block-start: var(--space-2);
   }
 }
-.locale__menu:popover-open { display: grid; gap: var(--space-1); }
-.locale__option { justify-content: space-between; gap: var(--space-5); }
-.locale__code { color: var(--accent); font-family: var(--font-mono); }
+.locale__menu:popover-open {
+  --menu-duration: var(--dur-state);
+  display: grid;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  interactivity: auto;
+}
+
+.locale__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--icon);
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: var(--target);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--cut-xs);
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.locale__option[aria-pressed="true"] { background: var(--c-navy-700); }
+.locale__option:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+
+@media (hover: hover) and (pointer: fine) {
+  .locale__option:hover { background: var(--c-navy-600); }
+}
+
+.locale__check {
+  visibility: hidden;
+  justify-self: center;
+  inline-size: var(--space-2);
+  block-size: var(--space-3);
+  border: solid var(--accent);
+  border-width: 0 var(--focus-width) var(--focus-width) 0;
+  transform: translateY(-12%) rotate(45deg);
+}
+[aria-pressed="true"] .locale__check { visibility: visible; }
 
 @starting-style {
-  .locale__menu:popover-open { opacity: 0; transform: scale(var(--press-scale)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .locale__menu { transform: none; }
+  .locale__menu:popover-open { opacity: 0; transform: var(--closed-transform); }
 }
 </style>
