@@ -29,3 +29,23 @@ test('search, category filtering and empty reset work', async ({ page }) => {
   await page.getByRole('button', { name: '清除搜尋' }).click()
   await expect(page.getByRole('article')).toHaveCount(4)
 })
+
+test('every link and button is a touch target of at least 44px', async ({ page }) => {
+  await page.goto('/')
+  const small = await page.locator('a:not(.skip-link), button, input').evaluateAll((els) =>
+    els.filter((el) => { const r = el.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44) })
+      .map((el) => el.textContent?.trim()))
+  expect(small).toEqual([])
+})
+
+test('a lone card outside games fills its row instead of leaving an empty column', async ({ page }) => {
+  await page.goto('/')
+  for (const id of ['profile', 'other']) {
+    const grid = page.locator(`#${id} .project-grid`)
+    const [gridWidth, cardWidth] = await Promise.all([
+      grid.evaluate((el) => el.clientWidth),
+      grid.locator('article').first().evaluate((el) => el.getBoundingClientRect().width),
+    ])
+    expect(Math.abs(gridWidth - cardWidth)).toBeLessThanOrEqual(1)
+  }
+})
