@@ -404,6 +404,21 @@ test('category tabs wrap into even rows, never leaving one tab alone', async ({ 
   expect(new Set(rows).size, `tabs per row: ${rows.join('+')}`).toBe(1)
 })
 
+test('category and audio icons ship at three times their displayed size', async ({ page }) => {
+  await page.goto('/')
+  const tabs = page.locator('.hud-tab img')
+  const audio = page.locator('button.hud-toggle img')
+  await expect(tabs).toHaveCount(4)
+  await expect(audio).toHaveCount(2)
+  for (const icon of [...await tabs.all(), ...await audio.all()]) {
+    await expect(icon).toBeVisible()
+    await expect.poll(() => icon.evaluate((image: HTMLImageElement) => {
+      const { width, height } = image.getBoundingClientRect()
+      return [image.naturalWidth / width, image.naturalHeight / height]
+    }), { message: await icon.getAttribute('src') ?? 'HUD icon' }).toEqual([3, 3])
+  }
+})
+
 test('tab icons reserve their space while loading, so the row never reflows', async ({ page }) => {
   let release = () => {}
   const held = new Promise<void>(resolve => { release = resolve })
