@@ -1,74 +1,101 @@
-export const categories = [
-  { id: 'games', label: '遊戲', english: 'Games' },
-  { id: 'profile', label: '個人檔案', english: 'Profile' },
-  { id: 'other', label: '其他', english: 'Other projects' },
-] as const
+// Pure catalog rules: no Vue, no import.meta.env, so `node --test` imports this directly.
+import { CATEGORY_IDS, type CardLayout, type CategoryConfig, type CategoryId } from './config/categories.ts'
+import type { ImageVariant, Project, ProjectImages } from './config/projects.ts'
 
-export type Category = typeof categories[number]['id']
-export type Project = {
-  id: string
-  category?: string
-  title: string
-  subtitle: string
-  description: string
-  image: string
-  imageAlt: string
-  url: string
-  secondary: { label: string; url: string }
-  tags: readonly string[]
+export type TabId = CategoryId | 'all'
+export type Group = { id: CategoryId; layout: CardLayout; projects: Project[] }
+export type CatalogMessages = {
+  projects: Record<string, { title: string; subtitle: string; description: string }>
+  tags: Record<string, string>
 }
 
-export const projects: readonly Project[] = [
+export const categoryOf = (category?: string): CategoryId =>
+  CATEGORY_IDS.find(id => id === category) ?? 'other'
+
+// Enabled categories in the fixed Games → Profile → Other order, whatever order the config lists them in.
+const enabledCategories = (categories: readonly CategoryConfig[]) =>
+  CATEGORY_IDS.flatMap(id => categories.filter(category => category.id === id && category.enabled))
+
+export function displayableProjects(projects: readonly Project[], categories: readonly CategoryConfig[]) {
+  const enabled = new Set(enabledCategories(categories).map(category => category.id))
+  return projects.filter(project => project.enabled && enabled.has(categoryOf(project.category)))
+}
+
+export function visibleTabs(projects: readonly Project[], categories: readonly CategoryConfig[], all = true): TabId[] {
+  const used = new Set(displayableProjects(projects, categories).map(project => categoryOf(project.category)))
+  const tabs = enabledCategories(categories).map(category => category.id).filter(id => used.has(id))
+  return all && tabs.length > 1 ? ['all', ...tabs] : tabs
+}
+
+export const resolveTab = (selected: TabId, tabs: readonly TabId[]): TabId | undefined =>
+  tabs.includes(selected) ? selected : tabs[0]
+
+export const searchText = (project: Project, messages: CatalogMessages): string[] => {
+  const text = messages.projects[project.id]
+  return [text?.title, text?.subtitle, text?.description, ...project.tags.map(tag => messages.tags[tag] ?? tag)]
+    .filter(value => value !== undefined)
+}
+
+export function groupProjects(
+  projects: readonly Project[],
+  categories: readonly CategoryConfig[],
+  { selected = 'all', query = '', textOf = (project: Project): readonly string[] => [project.id, ...project.tags] }:
+  { selected?: TabId; query?: string; textOf?: (project: Project) => readonly string[] } = {},
+): Group[] {
+  const term = query.trim().toLowerCase()
+  const shown = displayableProjects(projects, categories)
+    .filter(project => !term || textOf(project).some(value => value.toLowerCase().includes(term)))
+  return enabledCategories(categories)
+    .filter(category => selected === 'all' || category.id === selected)
+    .map(category => ({ id: category.id, layout: category.layout, projects: shown.filter(project => categoryOf(project.category) === category.id) }))
+    .filter(group => group.projects.length > 0)
+}
+
+// Breakpoints shared by the image sources below and mirrored (as documented values) in src/styles/tokens.css.
+export const BREAKPOINTS = { mobileMax: 599, tabletMax: 1099, shortMax: 600 } as const
+export type VariantName = keyof ProjectImages
+
+const { mobileMax, tabletMax, shortMax } = BREAKPOINTS
+// Source order matters: a landscape phone takes the wide artwork before the width rules apply.
+const SOURCE_MEDIA: readonly { variant: VariantName; media: string; matches: (width: number, height: number) => boolean }[] = [
   {
-    id: 'skyline-rush', category: 'games', title: 'Skyline Rush',
-    subtitle: '3D 街機競速',
-    description: '在城市天際線、山路與海岸公路間競速，體驗漂移、氮氣加速與空中飛行。',
-    image: 'skyline.webp', imageAlt: 'Skyline Rush 原始封面：跑車與夜色天際線',
-    url: 'https://weskao.github.io/skyline-rush/',
-    secondary: { label: 'GitHub', url: 'https://github.com/weskao/skyline-rush' },
-    tags: ['Vue', 'Three.js', '瀏覽器遊戲'],
+    variant: 'desktop',
+    media: `(orientation: landscape) and (min-width: ${mobileMax + 1}px) and (max-height: ${shortMax}px)`,
+    matches: (width, height) => width > height && width > mobileMax && height <= shortMax,
   },
-  {
-    id: 'eclipse-survivors', category: 'games', title: 'Eclipse Survivors',
-    subtitle: '暗黑奇幻生存動作',
-    description: '挑選英雄，迎戰魔物浪潮，組合技能與進化能力，挑戰史詩級首領。',
-    image: 'eclipse.webp', imageAlt: 'Eclipse Survivors 原始封面：實際遊戲場景與英雄',
-    url: 'https://weskao.github.io/eclipse-survivors/',
-    secondary: { label: 'GitHub', url: 'https://github.com/weskao/eclipse-survivors' },
-    tags: ['Vue', 'Canvas', '瀏覽器遊戲'],
-  },
-  {
-    id: 'personal-profile', category: 'profile', title: 'Wes Kao',
-    subtitle: 'Flutter 工程師 × AI Agent Harness 建構者',
-    description: '探索我的工程經歷、技術專長、開源作品與個人介紹。',
-    image: 'profile.webp', imageAlt: 'Wes Kao 個人網站原始封面',
-    url: 'https://weskao-profile.vercel.app/',
-    secondary: { label: 'v0.7.1 Release', url: 'https://github.com/weskao/personl_profile/releases/tag/v0.7.1' },
-    tags: ['個人網站', 'Portfolio'],
-  },
-  {
-    id: 'election-watch', category: 'other', title: '選舉觀測站',
-    subtitle: 'Election Watch',
-    description: '透過互動式台灣地圖與圖表，探索地方選舉結果與政黨席次。',
-    image: 'election.webp', imageAlt: '選舉觀測站原始桌面版畫面',
-    url: 'https://weskao.github.io/taiwan-election-2026-dashboard/',
-    secondary: { label: 'GitHub', url: 'https://github.com/weskao/taiwan-election-2026-dashboard' },
-    tags: ['資料視覺化', 'Vue', 'PWA'],
-  },
+  { variant: 'mobile', media: `(max-width: ${mobileMax}px)`, matches: width => width <= mobileMax },
+  { variant: 'tablet', media: `(max-width: ${tabletMax}px)`, matches: width => width <= tabletMax },
 ]
 
-export function categoryOf(category?: string): Category {
-  return category === 'games' || category === 'profile' ? category : 'other'
+const SIZES: Record<CardLayout, string> = {
+  immersive: `(max-width: ${mobileMax}px) 100vw, (max-width: ${tabletMax}px) 50vw, 600px`,
+  compact: `(max-width: ${mobileMax}px) 100vw, (max-width: ${tabletMax}px) 50vw, 260px`,
 }
 
-export function groupProjects(items: readonly Project[], query = '', selected: Category | 'all' = 'all') {
-  const term = query.trim().toLowerCase()
-  return categories
-    .filter(category => selected === 'all' || category.id === selected)
-    .map(category => ({
-      ...category,
-      projects: items.filter(p => categoryOf(p.category) === category.id &&
-        [p.title, p.subtitle, p.description, ...p.tags, p.id].some(value => value.toLowerCase().includes(term))),
-    }))
-    .filter(group => group.projects.length > 0)
+export const variantFor = (width: number, height: number): VariantName =>
+  SOURCE_MEDIA.find(source => source.matches(width, height))?.variant ?? 'desktop'
+
+export function pictureSources(images: ProjectImages, layout: CardLayout) {
+  return {
+    sizes: SIZES[layout],
+    fallback: images.desktop,
+    sources: SOURCE_MEDIA.map(({ variant, media }) => {
+      const image: ImageVariant = images[variant]
+      return { variant, media, srcset: `${image.src} ${image.width}w`, width: image.width, height: image.height }
+    }),
+  }
+}
+
+type LinkConfig = { readonly links: { readonly github: { readonly url: string; readonly enabled: boolean } } }
+
+// Every enabled external destination, once. Used by the link test and scripts/check-links.mjs.
+export function externalLinks(site: LinkConfig, projects: readonly Project[]) {
+  const links = [
+    ...(site.links.github.enabled ? [{ source: 'site.github', url: site.links.github.url }] : []),
+    ...projects.filter(project => project.enabled).flatMap(project => [
+      { source: project.id, url: project.url },
+      ...(project.secondary?.enabled ? [{ source: project.id + '.secondary', url: project.secondary.url }] : []),
+    ]),
+  ]
+  return links.filter((link, index) => links.findIndex(other => other.url === link.url) === index)
 }

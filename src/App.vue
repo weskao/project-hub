@@ -1,73 +1,297 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { categories, groupProjects, projects, type Category } from './catalog'
+import { computed, ref, watchEffect } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { version } from '../package.json'
+import { groupProjects, resolveTab, searchText, visibleTabs, type TabId } from './catalog.ts'
+import { allTab, categories } from './config/categories.ts'
+import { projects } from './config/projects.ts'
+import { site } from './config/site.ts'
+import { resolveLocale } from './i18n/locale.ts'
+import { messages } from './i18n/messages.ts'
+import AppBackground from './components/AppBackground.vue'
+import CategoryTabs from './components/CategoryTabs.vue'
+import HudButton from './components/HudButton.vue'
+import LocaleSwitch from './components/LocaleSwitch.vue'
 import ProjectCard from './components/ProjectCard.vue'
+import SearchField from './components/SearchField.vue'
 
-const selected = ref<Category | 'all'>('all')
+const { t, locale } = useI18n()
+const year = new Date().getFullYear()
+
+// Tabs come from the config alone; searching narrows the sections, never the tabs.
+const tabs = visibleTabs(projects, categories, allTab.enabled).map(id => ({
+  id,
+  icon: id === 'all' ? allTab.icon : categories.find(category => category.id === id)?.icon,
+}))
+const picked = ref<TabId>('all')
+const selected = computed(() => resolveTab(picked.value, tabs.map(tab => tab.id)))
 const query = ref('')
-const groups = computed(() => groupProjects(projects, query.value, selected.value))
+const text = computed(() => messages[resolveLocale(locale.value, site.locales, site.defaultLocale)])
+const groups = computed(() => groupProjects(projects, categories, {
+  selected: selected.value,
+  query: query.value,
+  textOf: project => searchText(project, text.value),
+}))
 const count = computed(() => groups.value.reduce((total, group) => total + group.projects.length, 0))
-function reset() {
-  query.value = ''
-  selected.value = 'all'
-}
+
+watchEffect(() => {
+  document.documentElement.lang = locale.value
+  document.title = t('meta.title')
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'))
+})
 </script>
 
 <template>
-  <a class="skip-link" href="#projects">跳至作品</a>
+  <AppBackground :motion="site.features.backgroundMotion" />
+  <a class="skip-link" href="#projects">{{ t('a11y.skip') }}</a>
+
   <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#" @click="reset">
-        <span class="brand-mark" aria-hidden="true">W</span>
-        <span>Wes Kao <small>PROJECT HUB</small></span>
+    <div class="shell site-header__bar">
+      <a class="brand hud-press" href="./" :aria-label="t('a11y.home', { name: site.brand.name })" data-sfx="press">
+        <span class="hud-plate brand__mark" aria-hidden="true">{{ site.brand.monogram }}</span>
+        <span class="brand__name">{{ site.brand.name }}</span>
       </a>
-      <a class="github-link" href="https://github.com/weskao">GitHub <span aria-hidden="true">↗</span></a>
+      <!-- Header toggles live here; each is a .hud-toggle. -->
+      <div class="header-tools">
+        <LocaleSwitch v-if="site.features.localeSwitch" />
+        <HudButton v-if="site.links.github.enabled" variant="link" :href="site.links.github.url">
+          {{ t('header.github') }}
+        </HudButton>
+      </div>
     </div>
   </header>
-  <div class="shell">
-    <div class="intro">
-      <div>
-        <p class="eyebrow"><span></span> WES KAO / PORTFOLIO</p>
-        <h1>我的<span>作品集</span></h1>
-        <p class="intro-copy">探索我開發的遊戲、個人網站與其他專案。</p>
-      </div>
-      <div class="intro-count">
-        <strong>{{ projects.length.toString().padStart(2, '0') }}</strong>
-        <span>精選作品 <small>SELECTED PROJECTS</small></span>
-      </div>
+
+  <main id="projects" class="shell">
+    <div class="hero rise">
+      <p class="hero__eyebrow">{{ t('hero.eyebrow') }}</p>
+      <h1>{{ t('hero.titleLead') }} <span>{{ t('hero.titleAccent') }}</span></h1>
+      <p class="hero__tagline">{{ t('hero.tagline') }}</p>
     </div>
-    <div class="controls" id="projects">
-      <nav class="filters" aria-label="作品分類">
-        <button type="button" :aria-pressed="selected === 'all'" @click="selected = 'all'">全部</button>
-        <button v-for="category in categories" :key="category.id" type="button" :aria-pressed="selected === category.id" @click="selected = category.id">{{ category.label }}</button>
-      </nav>
-      <label class="search">
-        <span aria-hidden="true" class="search-icon"></span>
-        <input v-model="query" type="search" aria-label="搜尋作品" placeholder="搜尋作品…">
-      </label>
+
+    <div class="controls rise" style="--i: 1">
+      <CategoryTabs :tabs="tabs" :selected="selected" @select="picked = $event" />
+      <SearchField v-if="site.features.search" v-model="query" class="controls__search" />
     </div>
-    <p class="sr-only" aria-live="polite">共 {{ count }} 項作品</p>
-    <main class="catalog">
-      <section v-for="group in groups" :key="group.id" :id="group.id" :aria-labelledby="group.id + '-title'">
-        <div class="section-header">
-          <div>
-            <h2 :id="group.id + '-title'">{{ group.label }} <span>{{ group.english }}</span></h2>
-          </div>
-          <span class="section-count">{{ group.projects.length }} 項</span>
-        </div>
-        <div class="project-grid">
-          <ProjectCard v-for="project in group.projects" :key="project.id" :project="project" :eager="group.id === 'games'"/>
+    <p class="sr-only" role="status">{{ t('a11y.resultCount', { count }) }}</p>
+
+    <div v-if="groups.length" class="sections">
+      <section
+        v-for="(group, index) in groups"
+        :id="group.id"
+        :key="group.id"
+        class="section rise"
+        :class="`section--${group.layout}`"
+        :style="{ '--i': index + 2 }"
+        :aria-labelledby="`${group.id}-title`"
+      >
+        <header class="section__head">
+          <span class="section__tick" aria-hidden="true" />
+          <h2 :id="`${group.id}-title`">{{ t(`categories.${group.id}.title`) }}</h2>
+          <span class="section__kicker">{{ t(`categories.${group.id}.kicker`) }}</span>
+          <span class="section__rule" aria-hidden="true" />
+          <span class="section__count" aria-hidden="true">{{ String(group.projects.length).padStart(2, '0') }}</span>
+        </header>
+        <div class="cards">
+          <ProjectCard
+            v-for="(project, position) in group.projects"
+            :key="project.id"
+            :project="project"
+            :category="group.id"
+            :layout="group.layout"
+            :eager="index === 0 && position === 0"
+          />
         </div>
       </section>
-      <div v-if="!groups.length" class="empty">
-        <h2>找不到符合的作品</h2>
-        <p>試試不同的關鍵字，或返回全部作品。</p>
-        <button type="button" @click="reset">清除搜尋</button>
-      </div>
-    </main>
-    <footer>
-      <span>© {{ new Date().getFullYear() }} Wes Kao</span>
-      <a href="https://github.com/weskao">GitHub Profile ↗</a>
-    </footer>
-  </div>
+    </div>
+
+    <div v-else class="hud-plate empty rise">
+      <h2>{{ t('empty.title') }}</h2>
+      <p>{{ t('empty.body') }}</p>
+      <HudButton @click="query = ''">{{ t('empty.reset') }}</HudButton>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__bar">
+      <span>{{ t('footer.copyright', { year, name: site.brand.name }) }}</span>
+      <span v-if="site.features.version" class="site-footer__version">{{ t('footer.version', { version }) }}</span>
+      <HudButton v-if="site.links.github.enabled" class="site-footer__link" variant="link" :href="site.links.github.url">
+        {{ t('footer.github') }}
+      </HudButton>
+    </div>
+  </footer>
 </template>
+
+<style scoped>
+/* Page layout. Breakpoint values are documented in styles/tokens.css. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-top: var(--safe-top);
+  border-bottom: var(--edge-width) solid var(--hairline);
+  background: var(--header-glass);
+  backdrop-filter: blur(var(--blur-glass));
+}
+.site-header__bar, .header-tools, .brand, .site-footer__bar {
+  display: flex;
+  align-items: center;
+}
+.site-header__bar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  min-height: var(--header-height);
+}
+.header-tools { flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-3); }
+
+.brand {
+  gap: var(--space-3);
+  min-width: var(--target);
+  min-height: var(--target);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+}
+.brand__mark {
+  --cut: var(--cut-xs);
+  --plate-edge: var(--edge-strong);
+  display: grid;
+  place-items: center;
+  width: var(--brand-mark);
+  height: var(--brand-mark);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+}
+
+.hero { padding: var(--hero-pad); }
+.hero__eyebrow {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+}
+h1 {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--track-tight);
+}
+h1 span {
+  background: var(--metal-text);
+  background-clip: text;
+  color: transparent;
+}
+.hero__tagline {
+  max-width: var(--measure);
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.controls__search { flex: 0 1 var(--search-width); }
+
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sections) var(--gap-cards);
+  margin-top: var(--gap-sections);
+}
+.section { min-width: 0; }
+.section--immersive { flex: 1 1 100%; }
+.section--compact { flex: 1 1 calc(50% - var(--gap-cards)); }
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.section__tick {
+  flex: none;
+  align-self: center;
+  width: var(--space-5);
+  height: var(--cut-xs);
+  background: var(--tick);
+  clip-path: polygon(var(--cut-xs) 0, 100% 0, calc(100% - var(--cut-xs)) 100%, 0 100%);
+}
+h2 { font-size: var(--text-heading); font-weight: 600; line-height: var(--lh-tight); }
+.section__kicker, .section__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+}
+.section__kicker { color: var(--text-dim); }
+.section__count { color: var(--underline-warm); }
+.section__rule {
+  flex: 1;
+  align-self: center;
+  min-width: var(--space-5);
+  height: var(--edge-width);
+  background: var(--rule);
+}
+
+/* The named container ProjectCard lays itself out by. */
+.cards {
+  container: cards / inline-size;
+  display: grid;
+  gap: var(--gap-cards);
+}
+.section--immersive .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.empty {
+  --cut: var(--cut-lg);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  margin-top: var(--gap-sections);
+  padding: var(--space-6);
+}
+.empty p { color: var(--text-muted); }
+
+.site-footer {
+  margin-top: var(--space-7);
+  padding: var(--space-4) 0 calc(var(--space-5) + var(--safe-bottom));
+  border-top: var(--edge-width) solid var(--hairline);
+  color: var(--text-dim);
+  font-size: var(--text-xs);
+}
+.site-footer__bar { flex-wrap: wrap; gap: 0 var(--space-4); }
+.site-footer__version { font-family: var(--font-mono); letter-spacing: var(--track-label); }
+.site-footer__link { margin-left: auto; }
+
+@media (max-width: 599px) {
+  .controls__search, .section--compact { flex-basis: 100%; }
+  .section--immersive .cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 359px) {
+  .brand__name { display: none; }
+}
+
+/* Phone on its side: the header scrolls away instead of taking a fifth of the height. */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 600px) {
+  .site-header { position: static; }
+}
+
+/* Foldables: keep columns clear of a vertical hinge; stack across a horizontal one. */
+@media (horizontal-viewport-segments: 2) {
+  .sections, .section--immersive .cards {
+    column-gap: calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px) + 2 * var(--gutter));
+  }
+}
+@media (vertical-viewport-segments: 2) {
+  .section--compact { flex-basis: 100%; }
+  .section--immersive .cards { grid-template-columns: minmax(0, 1fr); }
+}
+</style>

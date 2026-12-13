@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "title": "Project Hub · Wes Kao",
+    "description": "Wes Kao 的個人作品入口，探索遊戲、個人檔案與其他專案。"
+  },
+  "a11y": {
+    "skip": "跳至作品",
+    "home": "{name} 首頁",
+    "tabs": "作品分類",
+    "language": "語言",
+    "resultCount": "共 {count} 項作品",
+    "tags": "技術與類型"
+  },
+  "header": {
+    "github": "GitHub"
+  },
+  "hero": {
+    "eyebrow": "作品索引",
+    "titleLead": "Project",
+    "titleAccent": "Hub",
+    "tagline": "遊戲、個人檔案，以及正在打造的專案。"
+  },
+  "tabs": {
+    "all": "全部",
+    "games": "遊戲",
+    "profile": "個人檔案",
+    "other": "其他"
+  },
+  "search": {
+    "label": "搜尋作品",
+    "placeholder": "搜尋作品…"
+  },
+  "categories": {
+    "games": { "title": "遊戲", "kicker": "Games", "cta": "開始遊玩" },
+    "profile": { "title": "個人檔案", "kicker": "Profile", "cta": "查看檔案" },
+    "other": { "title": "其他", "kicker": "Other", "cta": "開啟網站" }
+  },
+  "empty": {
+    "title": "找不到符合的作品",
+    "body": "試試不同的關鍵字，或返回全部作品。",
+    "reset": "清除搜尋"
+  },
+  "footer": {
+    "copyright": "© {year} {name}",
+    "github": "GitHub Profile",
+    "version": "v{version}"
+  },
+  "locale": {
+    "zh-TW": { "short": "中", "name": "繁體中文" },
+    "en": { "short": "EN", "name": "English" }
+  },
+  "tags": {
+    "vue": "Vue",
+    "threejs": "Three.js",
+    "canvas": "Canvas",
+    "browser-game": "瀏覽器遊戲",
+    "personal-site": "個人網站",
+    "portfolio": "作品集",
+    "data-viz": "資料視覺化",
+    "pwa": "PWA"
+  },
+  "projects": {
+    "skyline-rush": {
+      "title": "Skyline Rush",
+      "subtitle": "3D 街機競速",
+      "description": "跨越天際線，探索極速與飛行。",
+      "imageAlt": "Skyline Rush：白色跑車與未來城市天際線",
+      "secondary": "GitHub"
+    },
+    "eclipse-survivors": {
+      "title": "Eclipse Survivors",
+      "subtitle": "暗黑奇幻生存動作",
+      "description": "組合英雄技能，迎戰魔物與史詩首領。",
+      "imageAlt": "Eclipse Survivors：騎士、遊俠與法師",
+      "secondary": "GitHub"
+    },
+    "personal-profile": {
+      "title": "Wes Kao",
+      "subtitle": "Flutter 工程師 × AI Agent",
+      "description": "探索工程經歷、技術與個人作品。",
+      "imageAlt": "Wes Kao 個人檔案的人物圖",
+      "secondary": "v0.7.1 Release"
+    },
+    "election-watch": {
+      "title": "選舉觀測站",
+      "subtitle": "資料視覺化",
+      "description": "透過互動地圖探索台灣選舉資料。",
+      "imageAlt": "選舉觀測站的實際畫面：台灣地圖與席次圖表",
+      "secondary": "GitHub"
+    }
+  }
+}
