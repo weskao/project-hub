@@ -152,6 +152,19 @@ test('keyboard reaches tabs, search and cards in order with a visible focus cue'
   await expect(search).toBeFocused()
   await expect(search).toHaveCSS('outline-style', 'none')
   expect(await rimColor()).not.toBe(idleRim)
+  const selectedTabRim = await page.locator('.hud-tab[aria-pressed="true"]').evaluate(el =>
+    getComputedStyle(el, '::before').backgroundColor)
+  expect(await rimColor()).toBe(selectedTabRim)
+
+  const light = page.locator('.search .hud-control__light')
+  const lightStyle = (property: string) => light.evaluate((el, name) =>
+    getComputedStyle(el, '::after').getPropertyValue(name), property)
+  await expect.poll(() => lightStyle('opacity')).toBe('1')
+  expect(await lightStyle('transition-property')).toBe('opacity')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await search.blur()
+  expect(await lightStyle('transition-duration')).toBe('0s')
+  expect(await lightStyle('opacity')).toBe('0')
 })
 
 test('hover scales only the artwork, and only for a fine pointer', async ({ page }) => {

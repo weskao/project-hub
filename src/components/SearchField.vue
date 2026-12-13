@@ -6,6 +6,7 @@ const query = defineModel<string>({ required: true })
   <label class="hud-plate search">
     <span class="sr-only">{{ $t('search.label') }}</span>
     <span class="search__glyph" aria-hidden="true" />
+    <span class="hud-control__light" aria-hidden="true" />
     <input
       v-model="query"
       type="search"
@@ -24,7 +25,25 @@ const query = defineModel<string>({ required: true })
   display: block;
   min-width: 0;
 }
-.search:focus-within { --plate-edge: var(--edge-strong); }
+.search:focus-within {
+  --plate-edge: var(--edge-selected);
+  --edge-width: var(--focus-width);
+  --control-lit: 1;
+}
+.search .hud-control__light {
+  inset: 0;
+  z-index: 1;
+  clip-path: var(--hud-ring);
+}
+.search .hud-control__light::after { background: var(--control-rim-lit); }
+
+@media (forced-colors: active) {
+  .search .hud-control__light { display: none; }
+  .search:focus-within::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
 
 input {
   display: block;
@@ -36,6 +55,7 @@ input {
   font-size: var(--text-sm);
   appearance: none;
 }
+input:focus { outline: none; }
 input::placeholder { color: var(--text-dim); opacity: 1; }
 input::-webkit-search-cancel-button { appearance: none; }
 
