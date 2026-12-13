@@ -1,0 +1,51 @@
+name: Refresh project versions
+
+on:
+  schedule:
+    - cron: '27 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: project-versions-${{ github.ref }}
+
+jobs:
+  refresh:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Read latest GitHub releases
+        id: versions
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_RELEASES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo '::warning::PROJECT_RELEASES_TOKEN is required to read the private project releases.'
+            exit 0
+          fi
+          npm run versions:sync
+          if ! git diff --quiet -- src/config/project-versions.json; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify updated catalog
+        if: steps.versions.outputs.changed == 'true'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          make verify
+      - name: Commit and push updated versions
+        if: steps.versions.outputs.changed == 'true'
+        run: |
+          git add src/config/project-versions.json
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'chore(catalog): refresh project release versions'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

@@ -11,6 +11,21 @@
     short     landscape, width ≥ 600px, height ≤ 600px   phone on its side
     tall      mobile and height ≥ 950px
 */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./fonts/instrument-serif-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif TC";
+  src: url("./fonts/noto-serif-tc-display.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+4F5C, U+54C1, U+6E2C, U+7AD9, U+7E3D, U+8209, U+89BD, U+89C0, U+9078;
+}
+
 :root {
   color-scheme: dark;
 
@@ -83,7 +98,7 @@
   --cut-lg: 1.125rem;
 
   /* Type */
-  --font-display: Georgia, "PingFang TC", "Noto Serif TC", "Microsoft JhengHei", serif;
+  --font-display: "Instrument Serif", Georgia, serif;
   --font-body: Inter, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --text-hero: clamp(2.5rem, 1.6rem + 4.4vw, 4.5rem);
@@ -94,7 +109,7 @@
   --text-sm: 0.875rem;
   --text-xs: 0.8125rem;
   --text-micro: 0.6875rem;
-  --track-tight: -0.05em;
+  --track-tight: -0.025em;
   --track-label: 0.05em;
   --track-mono: 0.12em;
   --lh-tight: 1.1;
@@ -168,11 +183,16 @@
   --bg-trace-size: clamp(30rem, 82vw, 72rem);
   --bg-trace-top: 7rem;
   --bg-watermark-mask: linear-gradient(90deg, transparent, #000 32%, #000 70%, transparent), linear-gradient(#000 55%, transparent);
-  --bg-monogram: #d1edff09;
-  --bg-monogram-size: clamp(9rem, 24vw, 22rem);
+  --bg-watermark-text-color: #d1edff09;
+  --bg-watermark-text-size: clamp(9rem, 24vw, 22rem);
   --bg-trace: #a0dcff3d;
   --bg-trace-faint: #a0dcff1f;
   --bg-trace-glow: 0 0 4.5rem #55aaff1a, inset 0 -1.125rem 3rem #55aaff12;
+}
+
+:root:lang(zh-TW) {
+  --font-display: "Noto Serif TC", "Instrument Serif", "Songti TC", "PMingLiU", serif;
+  --track-tight: 0.015em;
 }
 
 @media (max-width: 1099px) {

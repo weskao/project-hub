@@ -8,6 +8,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
+    "versions:sync": "node scripts/sync-project-versions.mjs",
     "test:e2e": "playwright test",
     "check:links": "node scripts/check-links.mjs"
   },

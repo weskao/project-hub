@@ -35,16 +35,30 @@ test('shows games first, every project and its destinations without overflow', a
   await page.goto('/')
   await expect(page.locator('main section').first()).toHaveAttribute('id', 'games')
   await expect(page.locator('main section')).toHaveCount(3)
+  await expect(page.locator('.section__head').getByText(/^\d{2}$/)).toHaveCount(0)
   await expect(page.getByRole('article')).toHaveCount(4)
+  await expect(page.getByRole('article').locator('.card__version')).toHaveText(projects.map(project => project.version))
+  await expect(page.getByRole('article').getByText(/^(Vue|Three\.js|Canvas|PWA)$/i)).toHaveCount(0)
   const links = page.locator('a.project-cta')
   await expect(links.nth(0)).toHaveAttribute('href', 'https://weskao.github.io/skyline-rush/')
-  await expect(links.nth(1)).toHaveAttribute('href', 'https://weskao.github.io/eclipse-survivors/')
+  await expect(links.nth(1)).toHaveAttribute('href', 'https://eclipse-survivors.vercel.app/')
   await expect(links.nth(2)).toHaveAttribute('href', 'https://weskao-profile.vercel.app/')
   await expect(links.nth(3)).toHaveAttribute('href', 'https://weskao.github.io/taiwan-election-2026-dashboard/')
-  await expect(page.getByRole('link', { name: 'v0.7.1 Release' })).toHaveAttribute('href', 'https://github.com/weskao/personl_profile/releases/tag/v0.7.1')
+  await expect(page.getByRole('link', { name: '版本說明' })).toHaveAttribute('href', 'https://github.com/weskao/personl_profile/releases/latest')
   await expect(page.locator('header').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/weskao')
   await loadedSources(page)
   expect(await noOverflow(page)).toBe(true)
+})
+
+test('the home link displays a round, loaded avatar', async ({ page }) => {
+  await page.goto('/')
+  const home = page.getByRole('link', { name: /首頁$/ })
+  await expect(home).toHaveAttribute('href', './')
+  await expect(page.getByText(/\bWK\b/)).toHaveCount(0)
+  const avatar = home.locator('img[alt=""]')
+  await expect(avatar).toBeVisible()
+  await expect(avatar).toHaveCSS('border-radius', '50%')
+  await expect.poll(() => avatar.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
 })
 
 test('serves the artwork variant for this viewport, eager only for the first', async ({ page }) => {
@@ -185,6 +199,7 @@ test('background motion can be switched off in the site config', async ({ page }
   await overrideConfig(page, 'site.ts', edited)
   await page.goto('/')
   await expect(page.locator('.app-bg')).toBeAttached()
+  await expect(page.locator('.app-bg').getByText('Wes', { exact: true })).toBeAttached()
   expect(await page.locator('.app-bg__ambient').evaluate(el => getComputedStyle(el).animationName)).toBe('none')
 })
 
@@ -251,6 +266,9 @@ test('resizing and rotating keeps the layout valid and swaps the artwork variant
 test('the locale switch changes text, title and lang, and is remembered', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
+  await expect(page.getByRole('heading', { level: 1, name: '作品總覽' })).toBeVisible()
+  await expect(page).toHaveTitle(/^作品總覽 · /)
+  await expect(page.getByText('來玩遊戲、試試工具，順便認識我。')).toBeVisible()
   await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
   const language = page.getByRole('button', { name: '語言' })
   const english = page.getByRole('button', { name: 'English' })
@@ -279,6 +297,9 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(english).toHaveAttribute('aria-pressed', 'false')
   await english.click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('heading', { level: 1, name: 'Project Hub' })).toBeVisible()
+  await expect(page.getByText('Play a game, try a tool, and get to know me.')).toBeVisible()
+  await expect(page.getByText('Project index', { exact: true })).toHaveCount(0)
   const languageEn = page.getByRole('button', { name: 'Language' })
   await expect(languageEn).toBeFocused()
   await expect(english).toBeHidden()
@@ -300,6 +321,7 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(english).toHaveAttribute('aria-pressed', 'true')
   await chinese.click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
+  await expect(page.getByRole('heading', { level: 1, name: '作品總覽' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
 })
 
@@ -371,8 +393,7 @@ test('tab icons render when they load and leave no trace when they fail', async 
 
 test('the footer shows the package version once', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('footer')).toContainText('v' + version)
-  await expect(page.getByText('v' + version, { exact: true })).toHaveCount(1)
+  await expect(page.locator('footer').getByText('v' + version, { exact: true })).toHaveCount(1)
 })
 
 test('category tabs wrap into even rows, never leaving one tab alone', async ({ page }) => {

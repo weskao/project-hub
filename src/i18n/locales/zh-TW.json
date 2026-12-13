@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Project Hub · Wes Kao",
+    "title": "作品總覽 · Wes Kao",
     "description": "Wes Kao 的個人作品入口，探索遊戲、個人檔案與其他專案。"
   },
   "a11y": {
@@ -8,8 +8,7 @@
     "home": "{name} 首頁",
     "tabs": "作品分類",
     "language": "語言",
-    "resultCount": "共 {count} 項作品",
-    "tags": "技術與類型"
+    "resultCount": "共 {count} 項作品"
   },
   "audio": {
     "music": "背景音樂",
@@ -19,10 +18,9 @@
     "github": "GitHub"
   },
   "hero": {
-    "eyebrow": "作品索引",
-    "titleLead": "Project",
-    "titleAccent": "Hub",
-    "tagline": "遊戲、個人檔案，以及正在打造的專案。"
+    "title": "作品{accent}",
+    "titleAccent": "總覽",
+    "tagline": "來玩遊戲、試試工具，順便認識我。"
   },
   "tabs": {
     "all": "全部",
@@ -80,10 +78,10 @@
     },
     "personal-profile": {
       "title": "Wes Kao",
-      "subtitle": "Flutter 工程師 × AI Agent",
-      "description": "探索工程經歷、技術與個人作品。",
+      "subtitle": "軟體工程師",
+      "description": "認識我的工作經歷與個人作品。",
       "imageAlt": "Wes Kao 個人檔案的人物圖",
-      "secondary": "v0.7.1 Release"
+      "secondary": "版本說明"
     },
     "election-watch": {
       "title": "選舉觀測站",

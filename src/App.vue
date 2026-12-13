@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { Translation, useI18n } from 'vue-i18n'
 import { version } from '../package.json'
+import { asset } from './asset.ts'
 import { groupProjects, resolveTab, searchText, visibleTabs, type TabId } from './catalog.ts'
 import { allTab, categories } from './config/categories.ts'
 import { projects } from './config/projects.ts'
@@ -54,7 +55,7 @@ watchEffect(() => {
   <header class="site-header">
     <div class="shell site-header__bar">
       <a class="brand hud-press" href="./" :aria-label="t('a11y.home', { name: site.brand.name })" data-sfx="press">
-        <span class="hud-plate brand__mark" aria-hidden="true">{{ site.brand.monogram }}</span>
+        <img class="brand__avatar" :src="asset(site.brand.avatar)" alt="" width="36" height="36">
         <span class="brand__name">{{ site.brand.name }}</span>
       </a>
       <!-- Header toggles live here; each is a .hud-toggle. -->
@@ -70,8 +71,9 @@ watchEffect(() => {
 
   <main id="projects" class="shell">
     <div class="hero rise">
-      <p class="hero__eyebrow">{{ t('hero.eyebrow') }}</p>
-      <h1>{{ t('hero.titleLead') }} <span>{{ t('hero.titleAccent') }}</span></h1>
+      <Translation keypath="hero.title" tag="h1" scope="global">
+        <template #accent><span>{{ t('hero.titleAccent') }}</span></template>
+      </Translation>
       <p class="hero__tagline">{{ t('hero.tagline') }}</p>
     </div>
 
@@ -96,7 +98,6 @@ watchEffect(() => {
           <h2 :id="`${group.id}-title`">{{ t(`categories.${group.id}.title`) }}</h2>
           <span class="section__kicker">{{ t(`categories.${group.id}.kicker`) }}</span>
           <span class="section__rule" aria-hidden="true" />
-          <span class="section__count" aria-hidden="true">{{ String(group.projects.length).padStart(2, '0') }}</span>
         </header>
         <div class="cards">
           <ProjectCard
@@ -159,28 +160,15 @@ watchEffect(() => {
   font-weight: 700;
   letter-spacing: var(--track-label);
 }
-.brand__mark {
-  --cut: var(--cut-xs);
-  --plate-edge: var(--edge-strong);
-  display: grid;
-  place-items: center;
+.brand__avatar {
   width: var(--brand-mark);
   height: var(--brand-mark);
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
+  border: var(--edge-width) solid var(--edge-strong);
+  border-radius: 50%;
 }
 
 .hero { padding: var(--hero-pad); }
-.hero__eyebrow {
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--track-mono);
-  text-transform: uppercase;
-}
 h1 {
-  margin-top: var(--space-2);
   font-family: var(--font-display);
   font-size: var(--text-hero);
   font-weight: 500;
@@ -236,14 +224,13 @@ h1 span {
   clip-path: polygon(var(--cut-xs) 0, 100% 0, calc(100% - var(--cut-xs)) 100%, 0 100%);
 }
 h2 { font-size: var(--text-heading); font-weight: 600; line-height: var(--lh-tight); }
-.section__kicker, .section__count {
+.section__kicker {
+  color: var(--text-dim);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--track-mono);
   text-transform: uppercase;
 }
-.section__kicker { color: var(--text-dim); }
-.section__count { color: var(--underline-warm); }
 .section__rule {
   flex: 1;
   align-self: center;

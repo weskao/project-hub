@@ -1,6 +1,6 @@
 // Site-wide settings. Text lives in src/i18n/locales/*.json; this file holds only data and toggles.
 export const site = {
-  brand: { name: 'Wes Kao', monogram: 'WK' },
+  brand: { name: 'Wes Kao', avatar: 'images/ui/avatar.webp' },
   links: {
     github: { url: 'https://github.com/weskao', enabled: true },
   },
@@ -21,7 +21,7 @@ export const site = {
     text: 'images/ui/cursor-text.svg',
   },
   // The page watermark reuses this project's artwork, so no extra image is downloaded.
-  background: { watermarkProjectId: 'skyline-rush' },
+  background: { watermarkProjectId: 'skyline-rush', watermarkText: 'Wes' },
 } as const
 
 export type Site = typeof site

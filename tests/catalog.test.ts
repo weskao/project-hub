@@ -13,7 +13,7 @@ const images = {
   mobile: { src: 'images/test/a-mobile.webp', width: 768, height: 960 },
 }
 const project = (id: string, category?: string, enabled = true): Project =>
-  ({ id, enabled, category, url: `https://example.com/${id}`, images, tags: [] })
+  ({ id, enabled, category, url: `https://example.com/${id}`, version: 'v1.0.0', images, tags: [] })
 const cats = (off: readonly string[] = []): CategoryConfig[] =>
   categories.map(category => ({ ...category, enabled: !off.includes(category.id) }))
 const ids = (groups: ReturnType<typeof groupProjects>) => groups.flatMap(group => group.projects.map(p => p.id))

@@ -15,7 +15,7 @@ colors:
   warm-cue: "#ffc47d"
   on-accent: "#06192b"
 typography:
-  display: Georgia, "PingFang TC", "Noto Serif TC", serif
+  display: "Instrument Serif" (English) · "Noto Serif TC" (Traditional Chinese)
   body: Inter, "PingFang TC", "Noto Sans TC", system-ui, sans-serif
   mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace
 ---
@@ -38,7 +38,7 @@ Rules that keep it from looking generated:
   a text link.
 - Games get large immersive cards; the profile and other work get compact ones. Sections are not a
   uniform grid.
-- Tags are a quiet line of text, not badges. Section headers carry one small mono count, nothing else.
+- Release versions sit on a quiet line of text. Section headers pair the title with a short kicker.
 
 ## Colors
 
@@ -52,19 +52,20 @@ Rules that keep it from looking generated:
 | Warm cue | `--underline-warm` | `#ffc47d` |
 | Text on the ice plate | `--text-on-ice` | `#06192b` |
 
-Ice blue is the only accent. Cyan appears only on the selected control. The warm tone appears only
-as the thin underline of the selected tab and the section count: it says "you are here".
+Ice blue is the only accent. Cyan appears only on the selected control. A thin warm underline
+marks the selected tab.
 Computed WCAG contrast against the lightest background stop (`#193c59`): text 10.6:1, muted 6.1:1,
 dim 4.9:1, accent 7.4:1; text on the ice plate is at least 10:1. The watermark and light layers
 stay at or under 10% opacity so those numbers hold.
 
 ## Typography
 
-- Display (`--font-display`): a serif for the page title and project names, weight 500, tight
-  tracking. It is the editorial contrast to the technical HUD.
+- Display (`--font-display`): Instrument Serif for English and Noto Serif TC for Traditional
+  Chinese headings. The local Chinese font covers the current heading glyphs and uses system
+  serif fallbacks for other characters.
 - Body (`--font-body`): a neutral sans with Traditional Chinese fallbacks.
-- Mono (`--font-mono`): small uppercase labels (eyebrows, kickers, counts, the version).
-- All faces are system fonts. Nothing is downloaded.
+- Mono (`--font-mono`): small uppercase labels such as kickers and the version.
+- Display fonts are served with the site. Body and mono text use system font stacks.
 - Sizes are `rem` or `clamp()`; the page title scales from 2.5rem to 4.5rem.
 - Labels are never fixed-width: tabs and controls wrap, so text 40% longer still fits.
 
@@ -103,8 +104,8 @@ Personality: **Premium** — slow, controlled, no overshoot.
   after a filter change rises the same way.
 - The background is a set of `position: fixed` layers: a static gradient, a drifting ambient light,
   a low-opacity skyline watermark (the same file the first card uses), two curved light traces and
-  the monogram. Two layers animate. There is no canvas and no JavaScript loop; browsers suspend
-  CSS animations while the page is hidden.
+  the Wes text watermark. Two layers animate. Browsers suspend the CSS animations while the page
+  is hidden.
 - `prefers-reduced-motion` stops every animation, transition and scale.
   `site.features.backgroundMotion = false` stops the background alone.
 
@@ -112,7 +113,7 @@ Personality: **Premium** — slow, controlled, no overshoot.
 
 | Class | Width | Form |
 | --- | --- | --- |
-| Foldable cover | ≤ 359px | single column, monogram-only brand, tighter gutter |
+| Foldable cover | ≤ 359px | single column, avatar-only brand, tighter gutter |
 | Mobile | ≤ 599px | single column, search under the tabs, tall artwork |
 | Tablet / unfolded foldable | 600–1099px | two columns, 4:3 game artwork, compact cards stacked |
 | Desktop | ≥ 1100px | 1200px column, 16:9 game artwork, compact cards side by side |

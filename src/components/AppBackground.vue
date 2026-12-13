@@ -15,7 +15,7 @@ const watermark = projects.find(project => project.enabled && project.id === sit
     <!-- Same sources as the project card, so the watermark costs no extra download. -->
     <ProjectArtwork v-if="watermark" class="app-bg__skyline" :images="watermark.images" layout="immersive" decorative />
     <div class="app-bg__traces" />
-    <span class="app-bg__monogram">{{ site.brand.monogram }}</span>
+    <span class="app-bg__watermark-text">{{ site.background.watermarkText }}</span>
   </div>
 </template>
 
@@ -74,13 +74,13 @@ const watermark = projects.find(project => project.enabled && project.id === sit
   animation: trace-drift var(--dur-traces) var(--ease-ambient) infinite alternate;
 }
 
-.app-bg__monogram {
+.app-bg__watermark-text {
   position: absolute;
   right: -0.04em;
   bottom: -0.2em;
-  color: var(--bg-monogram);
+  color: var(--bg-watermark-text-color);
   font-family: var(--font-display);
-  font-size: var(--bg-monogram-size);
+  font-size: var(--bg-watermark-text-size);
   font-weight: 700;
   line-height: 1;
   letter-spacing: var(--track-tight);

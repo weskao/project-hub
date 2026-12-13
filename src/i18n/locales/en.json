@@ -8,8 +8,7 @@
     "home": "{name} home",
     "tabs": "Project categories",
     "language": "Language",
-    "resultCount": "{count} projects shown",
-    "tags": "Tech and type"
+    "resultCount": "{count} projects shown"
   },
   "audio": {
     "music": "Background music",
@@ -19,10 +18,9 @@
     "github": "GitHub"
   },
   "hero": {
-    "eyebrow": "Project index",
-    "titleLead": "Project",
+    "title": "Project {accent}",
     "titleAccent": "Hub",
-    "tagline": "Games, a personal profile, and the things I am building."
+    "tagline": "Play a game, try a tool, and get to know me."
   },
   "tabs": {
     "all": "All",
@@ -80,10 +78,10 @@
     },
     "personal-profile": {
       "title": "Wes Kao",
-      "subtitle": "Flutter engineer × AI agents",
+      "subtitle": "Software engineer",
       "description": "Engineering background, skills and personal work.",
       "imageAlt": "Portrait from the Wes Kao personal profile",
-      "secondary": "v0.7.1 Release"
+      "secondary": "Release notes"
     },
     "election-watch": {
       "title": "Taiwan Election Watch",

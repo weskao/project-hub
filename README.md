@@ -8,7 +8,7 @@
 
 ## 開發
 
-Node.js 24+，使用 npm。所有指令都透過 `make`（`make help` 列出全部）：
+Node.js 24+，使用 npm。常用指令可用 `make help` 查詢：
 
 ```bash
 make dev          # 開發伺服器（預設 target，首次請先 npm ci）
@@ -54,3 +54,9 @@ make verify       # 完整關卡：必要時安裝 → 測試 → build → e2e
 ## CI
 
 GitHub Actions CI 在推送 `develop`、`feature/**`、pull request 及手動觸發時執行；同一 ref 的舊執行會被取消，e2e 失敗時上傳 Playwright 報告。
+
+## 作品版本
+
+卡片顯示 GitHub 最新正式版，資料存於 `src/config/project-versions.json`。本機可用有權讀取來源 repo 的 GitHub CLI 執行 `npm run versions:sync`。查詢全部成功後才更新版本表。
+
+`Refresh project versions` workflow 可手動觸發，並在進入預設分支後每日台北時間 07:27 檢查。請在 Project Hub 設定 Actions secret `PROJECT_RELEASES_TOKEN`，使用對私有來源 `eclipse-survivors`、`personl_profile` 有 **Contents: Read-only** 權限的 fine-grained token。只有版本有變更時才執行完整測試並提交版本表。

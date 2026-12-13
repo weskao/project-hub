@@ -22,9 +22,7 @@ defineProps<{ project: Project; category: CategoryId; layout: CardLayout; eager?
       <p class="card__subtitle">{{ $t(`projects.${project.id}.subtitle`) }}</p>
       <h3>{{ $t(`projects.${project.id}.title`) }}</h3>
       <p class="card__description">{{ $t(`projects.${project.id}.description`) }}</p>
-      <ul class="card__tags" :aria-label="$t('a11y.tags')">
-        <li v-for="tag in project.tags" :key="tag">{{ $t(`tags.${tag}`) }}</li>
-      </ul>
+      <p class="card__version">{{ project.version }}</p>
       <div class="card__actions">
         <HudButton class="project-cta" variant="ice" :href="project.url">
           {{ $t(`categories.${category}.cta`) }}
@@ -94,16 +92,10 @@ h3 {
   color: var(--text-muted);
   font-size: var(--text-body);
 }
-.card__tags {
-  display: flex;
-  flex-wrap: wrap;
+.card__version {
   margin-top: var(--space-2);
   color: var(--text-dim);
   font-size: var(--text-xs);
-}
-.card__tags li + li::before {
-  content: "·";
-  margin-inline: var(--space-2);
 }
 .card__actions {
   display: flex;

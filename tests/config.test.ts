@@ -8,10 +8,11 @@ import { site } from '../src/config/site.ts'
 
 const relative = /^(images|audio)\/[\w./-]+$/
 
-test('every enabled project has an https URL and unique id', () => {
+test('every enabled project has an https URL, release version and unique id', () => {
   assert.equal(new Set(projects.map(p => p.id)).size, projects.length)
   for (const p of projects.filter(p => p.enabled)) {
     assert.match(p.url, /^https:\/\//, p.id)
+    assert.match(p.version, /^v\d+\.\d+\.\d+$/, p.id)
     if (p.secondary?.enabled) assert.match(p.secondary.url, /^https:\/\//, p.id)
   }
 })
@@ -20,8 +21,8 @@ test('every existing destination is still in the config', () => {
   const urls = externalLinks(site, projects).map(link => link.url)
   for (const url of [
     'https://weskao.github.io/skyline-rush/',
-    'https://weskao.github.io/eclipse-survivors/',
-    'https://github.com/weskao/personl_profile/releases/tag/v0.7.1',
+    'https://eclipse-survivors.vercel.app/',
+    'https://github.com/weskao/personl_profile/releases/latest',
     'https://weskao-profile.vercel.app/',
     'https://weskao.github.io/taiwan-election-2026-dashboard/',
     'https://github.com/weskao/skyline-rush',
