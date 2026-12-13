@@ -1,3 +1,19 @@
+## [0.4.0] - 2026-12-13
+
+### 🐛 Bug Fixes
+
+- **meta:** Refresh og card image and alt text
+- **meta:** Update project hub social preview
+
+### 📚 Documentation
+
+- **release:** Merge develop into main first, main back into develop last
+- **changelog:** Add 0.1.0, scope 0.3.0 to its own changes
+- **changelog:** Write release intros in english
+
+### ⚙️ Miscellaneous Tasks
+
+- **git:** Ignore local deployment files
 # Changelog
 
 ## [0.3.0] - 2026-12-13
