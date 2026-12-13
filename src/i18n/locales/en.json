@@ -11,6 +11,10 @@
     "resultCount": "{count} projects shown",
     "tags": "Tech and type"
   },
+  "audio": {
+    "music": "Background music",
+    "sound": "Interface sounds"
+  },
   "header": {
     "github": "GitHub"
   },

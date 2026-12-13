@@ -11,6 +11,10 @@
     "resultCount": "共 {count} 項作品",
     "tags": "技術與類型"
   },
+  "audio": {
+    "music": "背景音樂",
+    "sound": "介面音效"
+  },
   "header": {
     "github": "GitHub"
   },

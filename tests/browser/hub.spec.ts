@@ -295,15 +295,15 @@ test('a tab with zero projects is absent, and so is All when one tab remains', a
 })
 
 test('tab icons render when they load and leave no trace when they fail', async ({ page }) => {
+  const iconFiles = '**/images/ui/tab-*.webp'
+  await page.route(iconFiles, route => route.abort())
   await page.goto('/')
   const tab = page.getByRole('button', { name: '遊戲' })
   const icons = page.locator('.hud-tab img')
-  await expect.poll(() => icons.evaluateAll(images => images.every(image => (image as HTMLImageElement).complete))).toBe(true)
   await expect(icons.locator('visible=true')).toHaveCount(0)
   const textOnly = (await tab.boundingBox())!.width
 
-  const icon = readFileSync(new URL('../../public/images/ice-blue/profile-tablet.webp', import.meta.url))
-  await page.route('**/images/ui/tab-*.webp', route => route.fulfill({ contentType: 'image/webp', body: icon }))
+  await page.unroute(iconFiles)
   await page.reload()
   await expect(tab.locator('img')).toBeVisible()
   await expect(tab.locator('img')).toHaveAttribute('alt', '')

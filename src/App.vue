@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { version } from '../package.json'
 import { groupProjects, resolveTab, searchText, visibleTabs, type TabId } from './catalog.ts'
@@ -8,7 +8,9 @@ import { projects } from './config/projects.ts'
 import { site } from './config/site.ts'
 import { resolveLocale } from './i18n/locale.ts'
 import { messages } from './i18n/messages.ts'
+import { installSfx } from './audio/index.ts'
 import AppBackground from './components/AppBackground.vue'
+import AudioControl from './components/AudioControl.vue'
 import CategoryTabs from './components/CategoryTabs.vue'
 import HudButton from './components/HudButton.vue'
 import LocaleSwitch from './components/LocaleSwitch.vue'
@@ -17,6 +19,10 @@ import SearchField from './components/SearchField.vue'
 
 const { t, locale } = useI18n()
 const year = new Date().getFullYear()
+
+let stopSfx = () => {}
+onMounted(() => { stopSfx = installSfx(document) })
+onBeforeUnmount(() => stopSfx())
 
 // Tabs come from the config alone; searching narrows the sections, never the tabs.
 const tabs = visibleTabs(projects, categories, allTab.enabled).map(id => ({
@@ -53,6 +59,7 @@ watchEffect(() => {
       </a>
       <!-- Header toggles live here; each is a .hud-toggle. -->
       <div class="header-tools">
+        <AudioControl :music-label="t('audio.music')" :sfx-label="t('audio.sound')" />
         <LocaleSwitch v-if="site.features.localeSwitch" />
         <HudButton v-if="site.links.github.enabled" variant="link" :href="site.links.github.url">
           {{ t('header.github') }}
