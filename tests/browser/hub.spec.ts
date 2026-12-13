@@ -252,11 +252,36 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
-  const english = page.getByRole('button', { name: /English/ })
+  const language = page.getByRole('button', { name: '語言' })
+  const english = page.getByRole('button', { name: 'English' })
+  const chinese = page.getByRole('button', { name: '繁體中文' })
+  await expect(english).toBeHidden()
+  await language.press('Enter')
+  await expect(language).toHaveAttribute('aria-expanded', 'true')
+  await expect(chinese).toHaveAttribute('aria-pressed', 'true')
+  await expect(chinese).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(language).toBeFocused()
+  await expect(english).toBeHidden()
+  await language.click()
+  await settled(page)
+  const [triggerBox, englishBox] = await Promise.all([language.boundingBox(), english.boundingBox()])
+  expect(englishBox!.height).toBeGreaterThanOrEqual(44)
+  expect(englishBox!.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height)
+  if (page.viewportSize()!.width < 360) {
+    const brand = (await page.locator('.brand').boundingBox())!
+    expect(Math.abs(brand.y - triggerBox!.y)).toBeLessThan(1)
+  }
+  expect(await noOverflow(page)).toBe(true)
+  await page.getByRole('heading', { name: '遊戲' }).click()
+  await expect(english).toBeHidden()
+  await language.click()
   await expect(english).toHaveAttribute('aria-pressed', 'false')
   await english.click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(english).toHaveAttribute('aria-pressed', 'true')
+  const languageEn = page.getByRole('button', { name: 'Language' })
+  await expect(languageEn).toBeFocused()
+  await expect(english).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Games' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Taiwan Election Watch' })).toBeVisible()
   await expect(page).toHaveTitle(en.meta.title)
@@ -271,9 +296,40 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { name: 'Games' })).toBeVisible()
-  await page.getByRole('button', { name: /繁體中文/ }).click()
+  await languageEn.click()
+  await expect(english).toHaveAttribute('aria-pressed', 'true')
+  await chinese.click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
+})
+
+test('fine pointers get distinct cursors for the page, buttons, links, text and press', async ({ page }) => {
+  await page.goto('/')
+  if (!await finePointer(page)) {
+    await expect(page.getByRole('searchbox')).not.toHaveCSS('cursor', /cursor-.*\.svg/)
+    return
+  }
+  const tab = page.getByRole('button', { name: '遊戲' })
+  await expect(page.locator('body')).toHaveCSS('cursor', /cursor-arrow\.svg.*default/)
+  await expect(page.getByRole('searchbox')).toHaveCSS('cursor', /cursor-text\.svg.*text/)
+  await expect(page.locator('a.project-cta').first()).toHaveCSS('cursor', /cursor-link\.svg.*pointer/)
+  await tab.hover()
+  await expect(tab).toHaveCSS('cursor', /cursor-hover\.svg.*pointer/)
+  await page.mouse.down()
+  await expect(tab).toHaveCSS('cursor', /cursor-press\.svg.*pointer/)
+  await page.mouse.up()
+})
+
+test('every project uses the same illuminated HUD action', async ({ page }) => {
+  await page.goto('/')
+  const actions = page.locator('.project-cta')
+  await expect(actions).toHaveCount(4)
+  const treatments = await actions.evaluateAll(links => links.map(link => {
+    const edge = getComputedStyle(link, '::before')
+    return [edge.clipPath, edge.backgroundColor]
+  }))
+  expect(treatments[0][0]).toContain('polygon(')
+  expect(new Set(treatments.map(treatment => treatment.join('|'))).size).toBe(1)
 })
 
 test('a tab with zero projects is absent, and so is All when one tab remains', async ({ page }) => {

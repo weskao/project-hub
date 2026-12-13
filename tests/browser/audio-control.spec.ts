@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { audioConfig } from '../../src/config/audio.ts'
 
 const HARNESS = '/tests/browser/audio-harness.html'
 const ICONS = '**/images/ui/ui-*.webp'
@@ -7,7 +8,7 @@ const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 
 test.describe('AudioControl', () => {
   test.beforeEach(async ({ page }) => {
-    await page.route('**/audio/bgm.m4a', route => route.abort()) // music file is irrelevant here
+    await page.route(`**/${audioConfig.music.src}`, route => route.abort())
   })
 
   test('renders a music and a sound button with their default pressed state', async ({ page }) => {
@@ -15,7 +16,7 @@ test.describe('AudioControl', () => {
     await page.goto(HARNESS)
     const buttons = page.locator('button.hud-toggle')
     await expect(buttons).toHaveCount(2)
-    await expect(page.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'true')
     for (const b of await buttons.all()) await expect(b).toHaveAttribute('type', 'button')
   })
@@ -28,16 +29,16 @@ test.describe('AudioControl', () => {
 
     await music.click()
     await sound.click()
-    await expect(music).toHaveAttribute('aria-pressed', 'true')
+    await expect(music).toHaveAttribute('aria-pressed', 'false')
     await expect(sound).toHaveAttribute('aria-pressed', 'false')
 
     await page.reload()
-    await expect(page.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'false')
     await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'false')
 
     await page.getByRole('button', { name: 'Music' }).click()
     await page.getByRole('button', { name: 'Sound' }).click()
-    await expect(page.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'true')
   })
 

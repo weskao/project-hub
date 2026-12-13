@@ -13,6 +13,13 @@ export const site = {
   locales: ['zh-TW', 'en'],
   defaultLocale: 'zh-TW',
   localeStorageKey: 'project-hub:locale',
+  cursors: {
+    arrow: 'images/ui/cursor-arrow.svg',
+    hover: 'images/ui/cursor-hover.svg',
+    link: 'images/ui/cursor-link.svg',
+    press: 'images/ui/cursor-press.svg',
+    text: 'images/ui/cursor-text.svg',
+  },
   // The page watermark reuses this project's artwork, so no extra image is downloaded.
   background: { watermarkProjectId: 'skyline-rush' },
 } as const

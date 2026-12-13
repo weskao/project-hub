@@ -26,7 +26,7 @@ const fakeContext = () => {
       const s: any = { buffer: null, loop: false, loopStart: 0, loopEnd: 0, started: false, startArgs: [] as number[], stopped: false, connect() {}, start(...a: number[]) { s.started = true; s.startArgs = a }, stop() { s.stopped = true } }
       log.sources.push(s); return s
     },
-    async decodeAudioData() { return { duration: 40 } },
+    async decodeAudioData() { return { duration: audioConfig.music.loopEnd + 0.5 } },
     async resume() { log.resumes++; ctx.state = 'running' },
     async suspend() { log.suspends++; ctx.state = 'suspended' },
   }
@@ -125,9 +125,9 @@ test('play is a no-op when the sfx channel is off (config, master or user choice
   assert.equal(masterOff.created(), 0)
 })
 
-test('defaults: music off, sfx on; availability reflects config', () => {
+test('defaults: both channels on; availability reflects config', () => {
   const s = setup()
-  assert.deepEqual(s.engine.state(), { musicOn: false, sfxOn: true, musicAvailable: true, sfxAvailable: true })
+  assert.deepEqual(s.engine.state(), { musicOn: true, sfxOn: true, musicAvailable: true, sfxAvailable: true })
   const off = setup({ config: { ...audioConfig, enabled: false } })
   assert.deepEqual(off.engine.state(), { musicOn: false, sfxOn: false, musicAvailable: false, sfxAvailable: false })
 })
@@ -136,10 +136,10 @@ test('toggles persist to storage and are restored by a new engine', async () => 
   const storage = memoryStorage()
   const a = setup({ storage })
   await a.engine.toggleMusic(); a.engine.toggleSfx()
-  assert.equal(storage.data.get(STORAGE_KEYS.music), '1')
+  assert.equal(storage.data.get(STORAGE_KEYS.music), '0')
   assert.equal(storage.data.get(STORAGE_KEYS.sfx), '0')
   const b = setup({ storage })
-  assert.deepEqual([b.engine.state().musicOn, b.engine.state().sfxOn], [true, false])
+  assert.deepEqual([b.engine.state().musicOn, b.engine.state().sfxOn], [false, false])
 })
 
 test('toggling an unavailable channel does nothing', async () => {
@@ -156,8 +156,8 @@ test('state changes notify the subscriber', async () => {
   assert.equal(calls, 2)
 })
 
-test('music is not fetched until switched on, then fetched once and looped with a fade-in', async () => {
-  const s = setup()
+test('a saved mute prevents fetching until switched on, then music loops with a fade-in', async () => {
+  const s = setup({ storage: memoryStorage({ [STORAGE_KEYS.music]: '0' }) })
   s.engine.unlock(); s.engine.play('press'); await flush()
   assert.equal(s.fetched.length, 0)
   await s.engine.toggleMusic()
@@ -173,8 +173,8 @@ test('music is not fetched until switched on, then fetched once and looped with 
   assert.equal(s.fetched.length, 1, 'decoded buffer is reused')
 })
 
-test('persisted music-on waits for the first gesture before fetching', async () => {
-  const s = setup({ storage: memoryStorage({ [STORAGE_KEYS.music]: '1' }) })
+test('default music-on waits for the first gesture before fetching', async () => {
+  const s = setup()
   await flush()
   assert.equal(s.fetched.length, 0)
   s.engine.unlock(); await flush()
@@ -184,7 +184,7 @@ test('persisted music-on waits for the first gesture before fetching', async () 
 
 test('switching music off fades out then stops the source', async () => {
   const s = setup({ config: fastFade() })
-  await s.engine.toggleMusic()
+  s.engine.unlock(); await flush()
   await s.engine.toggleMusic()
   const gain = s.log.gains.find(g => g.gain.ramps.includes(0))
   assert.ok(gain, 'fades to 0')
@@ -194,7 +194,7 @@ test('switching music off fades out then stops the source', async () => {
 })
 
 test('music fetch or decode failure is silent', async () => {
-  const s = setup({ fetchFails: true })
+  const s = setup({ fetchFails: true, storage: memoryStorage({ [STORAGE_KEYS.music]: '0' }) })
   await assert.doesNotReject(s.engine.toggleMusic())
   assert.equal(s.log.sources.length, 0)
 })
@@ -206,10 +206,10 @@ test('config loop window is a sane range inside the file', () => {
 
 test('music switched off while loading never starts', async () => {
   const s = setup({ config: fastFade() })
-  const starting = s.engine.toggleMusic()
-  s.engine.toggleMusic()
-  await starting; await flush()
-  assert.equal(s.log.sources.every(x => !x.started), true)
+  s.engine.unlock()
+  await s.engine.toggleMusic(); await flush()
+  assert.equal(s.fetched.length, 1)
+  assert.equal(s.log.sources.length, 0)
 })
 
 test('hiding the page suspends audio, showing it resumes, dispose removes the listener', async () => {
@@ -227,6 +227,6 @@ test('hiding the page suspends audio, showing it resumes, dispose removes the li
 })
 
 test('dispose cancels the pending music stop timer', async () => {
-  const s = setup(); await s.engine.toggleMusic(); await s.engine.toggleMusic()
+  const s = setup(); s.engine.unlock(); await flush(); await s.engine.toggleMusic()
   assert.doesNotThrow(() => s.engine.dispose())
 })

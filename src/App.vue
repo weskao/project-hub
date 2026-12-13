@@ -61,7 +61,7 @@ watchEffect(() => {
       <div class="header-tools">
         <AudioControl :music-label="t('audio.music')" :sfx-label="t('audio.sound')" />
         <LocaleSwitch v-if="site.features.localeSwitch" />
-        <HudButton v-if="site.links.github.enabled" variant="link" :href="site.links.github.url">
+        <HudButton v-if="site.links.github.enabled" variant="toggle" :href="site.links.github.url">
           {{ t('header.github') }}
         </HudButton>
       </div>
@@ -288,6 +288,9 @@ h2 { font-size: var(--text-heading); font-weight: 600; line-height: var(--lh-tig
 }
 @media (max-width: 359px) {
   .brand__name { display: none; }
+  .site-header__bar { column-gap: var(--space-1); }
+  .header-tools { column-gap: var(--space-1); }
+  .header-tools :deep(.hud-toggle) { padding-inline: var(--space-2); }
 }
 
 /* Phone on its side: the header scrolls away instead of taking a fifth of the height. */

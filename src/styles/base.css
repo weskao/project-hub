@@ -25,6 +25,15 @@ a { color: inherit; text-decoration: none; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a, button, input, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+@media (hover: hover) and (pointer: fine) {
+  html { cursor: var(--cursor-arrow) 4 3, default; }
+  button:enabled { cursor: var(--cursor-hover) 4 3, pointer; }
+  a[href] { cursor: var(--cursor-link) 4 3, pointer; }
+  :is(button:enabled, a[href]):active { cursor: var(--cursor-press) 4 3, pointer; }
+  :is(input[type="search"], .search) { cursor: var(--cursor-text) 12 12, text; }
+}
+
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; }

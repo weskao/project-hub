@@ -1,22 +1,9 @@
 // Single place to change audio. Turn any `enabled` off and that sound/channel disappears;
 // a channel with nothing enabled is unavailable and its header button is not rendered.
 //
-// Background music (public/audio/bgm.m4a) was synthesised locally, no third-party material.
-// 40 s stereo ambient pad loop: detuned sine voices on A-minor-ish partials, every frequency and
-// LFO an exact whole number of cycles in 40 s, so the signal is periodic. Rendered 80 s through a
-// light echo reverb and a static low-pass; t = 39.5..80.5 s is kept (reverb tail in steady
-// state, plus 0.5 s of periodic padding each side). The engine loops only 0.5..40.5 s
-// (loopStart/loopEnd), so AAC encoder delay and edge ramps are never heard. Command (ffmpeg 9):
-//
-//   L='0.34*sin(2*PI*110*t)+0.2*sin(2*PI*164.8*t)+0.16*sin(2*PI*220*t)+0.1*sin(2*PI*261.6*t)+0.08*sin(2*PI*329.6*t)+0.2*sin(2*PI*55*t)'
-//   L="$L+(0.5+0.5*sin(2*PI*0.025*t))*(0.05*sin(2*PI*659.2*t)+0.035*sin(2*PI*784*t))"
-//   L="($L)*(0.85+0.15*sin(2*PI*0.05*t))"
-//   R='0.34*sin(2*PI*110.2*t)+0.2*sin(2*PI*165*t)+0.16*sin(2*PI*220.2*t)+0.1*sin(2*PI*261.8*t)+0.08*sin(2*PI*329.8*t)+0.2*sin(2*PI*55*t)'
-//   R="$R+(0.5+0.5*sin(2*PI*0.025*t+2))*(0.05*sin(2*PI*659.4*t)+0.035*sin(2*PI*784.2*t))"
-//   R="($R)*(0.85+0.15*sin(2*PI*0.075*t))"
-//   ffmpeg -y -f lavfi -i "aevalsrc=$L|$R:s=44100:d=80" \
-//     -af "aecho=0.8:0.6:140|290|530|870:0.35|0.28|0.2|0.12,lowpass=f=3200,atrim=39.5:80.5,asetpts=N/SR/TB,volume=1.3" \
-//     -c:a aac -b:a 80k -movflags +faststart public/audio/bgm.m4a
+// Crystal Drift: original 64 BPM loop with glass bells and a soft stereo pad.
+// The 45-second arrangement wraps note and echo tails across the seam.
+// Half a second of periodic padding on each side keeps AAC edges outside the loop.
 
 export type ToneType = 'sine' | 'triangle' | 'square' | 'sawtooth'
 
@@ -66,12 +53,12 @@ export const audioConfig: AudioConfig = {
   enabled: true,
   music: {
     enabled: true,
-    defaultOn: false,
-    volume: 0.3,
-    fadeMs: 400,
-    src: 'audio/bgm.m4a',
+    defaultOn: true,
+    volume: 0.24,
+    fadeMs: 680,
+    src: 'audio/crystal-drift.m4a',
     loopStart: 0.5,
-    loopEnd: 40.5,
+    loopEnd: 45.5,
     icon: 'images/ui/ui-music.webp',
   },
   sfx: {

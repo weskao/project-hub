@@ -19,9 +19,9 @@ const memoryStorage = (initial: Record<string, string> = {}) => {
   return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), data }
 }
 
-test('default config: both channels available, music off and sfx on by default', () => {
+test('default config: both audio channels are available and enabled', () => {
   assert.deepEqual(resolveAvailability(audioConfig), { music: true, sfx: true })
-  assert.equal(audioConfig.music.defaultOn, false)
+  assert.equal(audioConfig.music.defaultOn, true)
   assert.equal(audioConfig.sfx.defaultOn, true)
 })
 

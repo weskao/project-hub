@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TabId } from '../catalog.ts'
+import HudButton from './HudButton.vue'
 import HudIcon from './HudIcon.vue'
 
 defineProps<{ tabs: readonly { id: TabId; icon?: string }[]; selected?: TabId }>()
@@ -8,19 +9,17 @@ defineEmits<{ select: [id: TabId] }>()
 
 <template>
   <nav class="tabs" :aria-label="$t('a11y.tabs')">
-    <button
+    <HudButton
       v-for="tab in tabs"
       :key="tab.id"
-      type="button"
-      class="hud-plate hud-tab hud-press"
+      variant="tab"
       :aria-pressed="tab.id === selected"
       data-sfx="tab"
       @click="$emit('select', tab.id)"
     >
       <HudIcon v-if="tab.icon" :src="tab.icon" />
       {{ $t(`tabs.${tab.id}`) }}
-      <span class="hud-tab__cue" aria-hidden="true" />
-    </button>
+    </HudButton>
   </nav>
 </template>
 

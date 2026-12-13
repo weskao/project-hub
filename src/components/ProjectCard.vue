@@ -26,7 +26,7 @@ defineProps<{ project: Project; category: CategoryId; layout: CardLayout; eager?
         <li v-for="tag in project.tags" :key="tag">{{ $t(`tags.${tag}`) }}</li>
       </ul>
       <div class="card__actions">
-        <HudButton class="project-cta" :variant="layout === 'immersive' ? 'ice' : 'plate'" :href="project.url">
+        <HudButton class="project-cta" variant="ice" :href="project.url">
           {{ $t(`categories.${category}.cta`) }}
         </HudButton>
         <HudButton v-if="project.secondary?.enabled" variant="link" :href="project.secondary.url">
