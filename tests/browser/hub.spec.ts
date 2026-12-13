@@ -392,6 +392,8 @@ test('fine pointers get distinct cursors for the page, buttons, links, text and 
     return
   }
   const tab = page.getByRole('button', { name: '遊戲' })
+  const arrow = new URL('images/ui/cursor-arrow.svg', page.url())
+  await expect(page.locator('html')).toHaveCSS('--cursor-arrow', `url("${arrow.href}")`)
   await expect(page.locator('body')).toHaveCSS('cursor', /cursor-arrow\.svg.*default/)
   await expect(page.getByRole('searchbox')).toHaveCSS('cursor', /cursor-text\.svg.*text/)
   await expect(page.locator('a.project-cta').first()).toHaveCSS('cursor', /cursor-link\.svg.*pointer/)
