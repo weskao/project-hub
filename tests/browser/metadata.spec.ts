@@ -15,6 +15,10 @@ test('publishes a social card and the home-screen icons', async ({ page }) => {
   expect(new URL(manifest.start_url, manifestUrl).href).toBe(page.url())
   expect(manifest.icons.map(({ sizes, purpose }: { sizes: string; purpose?: string }) =>
     [sizes, purpose ?? 'any'])).toEqual([['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']])
+  const favicon = page.locator('link[rel="icon"]')
+  await expect(favicon).toHaveAttribute('type', manifest.icons[0].type)
+  expect(new URL((await favicon.getAttribute('href'))!, page.url()).href)
+    .toBe(new URL(manifest.icons[0].src, manifestUrl).href)
 
   const images = [
     { url: new URL(socialImage!, page.url()).href, width: 1200, height: 630 },
