@@ -1,21 +1,36 @@
 <p align="center">
-  <img src="public/images/meta/icon-192.png" alt="Project Hub 圖示" width="96" height="96">
+  <img src="public/images/meta/icon-512.png" alt="作品總覽 / Project Hub App Icon" width="200" height="200" />
 </p>
 
 <h1 align="center">作品總覽｜Project Hub</h1>
 
-<p align="center"><strong>在同一個入口玩遊戲、試工具，探索 Wes Kao 的個人作品。</strong></p>
+<p align="center"><em><strong>在同一個入口玩遊戲、試工具，探索 Wes Kao 的個人作品。<br>Play browser games, try tools, and explore Wes Kao’s projects in one place.</strong></em></p>
 
 <p align="center">
+  <a href="https://weskao.github.io/project-hub/"><strong>線上版 · GitHub Pages</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Web%20%2F%20PWA-lightgrey" alt="Web / PWA">
   <img src="https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&amp;logoColor=white" alt="Vue 3">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&amp;logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/languages-繁體中文%20%2F%20English-64748b" alt="繁體中文 / English">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9ed7ff" alt="MIT License"></a>
 </p>
 
 ---
 
 Project Hub 是單頁作品入口，將瀏覽器遊戲、個人網站和其他專案放在一起。開啟作品前，可以先看封面、簡介和最新正式版號，再從卡片直接進入遊戲或網站。
+
+## 收錄作品
+
+| 作品 | 內容 |
+| --- | --- |
+| [Skyline Rush](https://weskao.github.io/skyline-rush/) | 3D 瀏覽器競速遊戲 |
+| [Eclipse Survivors](https://eclipse-survivors.vercel.app/) | 瀏覽器生存動作遊戲 |
+| [Wes Kao 個人網站](https://weskao-profile.vercel.app/) | 個人介紹與作品集 |
+| [選舉觀測站](https://weskao.github.io/taiwan-election-2026-dashboard/) | 台灣地方選舉結果與候選人資料 |
 
 ## 介面預覽
 
@@ -86,7 +101,7 @@ make verify
 
 ## CI 與部署
 
-GitHub Actions 會在 `develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。專案儲存庫為私人，Vercel 和 GitHub Pages 的部署步驟見 [部署指南](docs/deploy.md)。
+GitHub Actions 會在 `develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。GitHub Pages 的發布流程以 `main` 為準，可透過 `v*` 版本標籤觸發，或手動執行 `main` 的 Pages workflow。部署與回滾步驟見 [部署指南](https://github.com/weskao/project-hub/blob/main/docs/deploy.md)。
 
 ## 授權與素材
 
