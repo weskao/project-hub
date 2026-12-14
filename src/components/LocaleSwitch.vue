@@ -101,7 +101,7 @@ function selectLanguage(code: Locale) {
   inset: auto;
   inset-block-start: calc(var(--header-height) + var(--safe-top) + var(--space-2));
   inset-inline-end: max(var(--gutter), calc((100vw - var(--shell-max)) / 2));
-  inline-size: max-content;
+  inline-size: 9rem;
   max-inline-size: calc(100vw - 2 * var(--gutter) - var(--safe-left) - var(--safe-right));
   max-block-size: 50dvh;
   overflow-y: auto;
@@ -136,6 +136,7 @@ function selectLanguage(code: Locale) {
 .locale__menu:popover-open {
   --menu-duration: var(--dur-state);
   display: grid;
+  gap: var(--space-1);
   opacity: 1;
   transform: none;
   pointer-events: auto;
@@ -144,31 +145,27 @@ function selectLanguage(code: Locale) {
 
 .locale__option {
   display: grid;
-  align-content: center;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--text);
   text-align: start;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   font-weight: 600;
 }
 .locale__option-content {
-  padding: var(--space-1) var(--space-2);
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--cut-xs);
 }
 .locale__option[aria-pressed="true"] .locale__option-content { background: var(--c-navy-700); }
-
-@media (any-pointer: coarse) {
-  .locale__option { min-block-size: var(--target); }
-}
 
 @media (max-width: 599px), (orientation: landscape) and (max-height: 600px) {
   .locale__menu {
     --menu-inset: calc(var(--gutter) + var(--safe-right));
   }
-  .locale__option { font-size: var(--text-body); }
-
   @supports (position-area: block-end) {
     .locale__menu {
       position-area: block-end span-all;

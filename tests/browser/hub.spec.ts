@@ -329,22 +329,14 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   const [triggerBox, englishBox, chineseBox] = await Promise.all([
     language.boundingBox(), english.boundingBox(), chinese.boundingBox(),
   ])
-  for (const box of [englishBox!, chineseBox!]) {
-    if (hasTouch) expect(box.height).toBeGreaterThanOrEqual(44)
-    expect(box.height).toBeLessThanOrEqual(hasTouch ? 44 : 33)
-  }
-  expect(menu.height).toBeLessThanOrEqual(englishBox!.height + chineseBox!.height + 10)
-  const labelWidths = await languageMenu.locator('.locale__option-content').evaluateAll(labels =>
-    labels.map(label => {
-      const text = document.createRange()
-      text.selectNodeContents(label)
-      return text.getBoundingClientRect().width
-    }))
-  expect(menu.width).toBeLessThanOrEqual(Math.max(...labelWidths) + 28)
-  for (const row of [chineseRow, englishRow]) {
+  expect(menu.width).toBe(144)
+  for (const [row, buttonBox] of [[englishRow, englishBox!], [chineseRow, chineseBox!]] as const) {
     await expect(row).toBeVisible()
-    expect((await row.boundingBox())!.height).toBeLessThanOrEqual(33)
+    await expect(row).toHaveCSS('font-size', '15px')
+    expect(buttonBox.height).toBe(44)
+    expect(await row.boundingBox()).toEqual(buttonBox)
   }
+  expect(menu.height).toBe(102)
   await expect(chineseRow).toHaveCSS('background-color', selectedColor)
   await expect(englishRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   if (await finePointer(page)) {
