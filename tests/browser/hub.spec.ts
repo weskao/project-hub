@@ -109,12 +109,12 @@ test('every link, button and field is a touch target of at least 44px', async ({
   expect(small).toEqual([])
 })
 
-test('keyboard reaches tabs, search and cards in order with a visible focus cue', async ({ page, hasTouch }) => {
+test('keyboard reaches tabs, search and cards with visible focus cues and no outer outlines', async ({ page, hasTouch }) => {
   await page.goto('/')
   const search = page.getByRole('searchbox')
   const rimColor = () => search.evaluate(el => getComputedStyle(el.closest('label')!, '::before').backgroundColor)
   const idleRim = await rimColor()
-  const stops: { kind: string; visible: boolean }[] = []
+  const stops: { kind: string; visible: boolean; outline: string }[] = []
   for (let index = 0; index < 40; index++) {
     await page.keyboard.press('Tab')
     const stop = await page.evaluate(() => {
@@ -122,15 +122,17 @@ test('keyboard reaches tabs, search and cards in order with a visible focus cue'
       if (!el || el === document.body) return null
       const style = getComputedStyle(el)
       const kind = el.matches('.hud-tab') ? 'tab' : el.matches('[type=search]') ? 'search' : el.matches('.project-cta') ? 'cta' : el.matches('.hud-toggle') ? 'toggle' : 'other'
+      const focusSurface = el.querySelector(':scope > .hud-control__light') ?? el
       const visible = kind === 'search'
-        ? style.outlineStyle === 'none' && parseFloat(style.getPropertyValue('--edge-width')) >= 2
-        : style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
-      return { kind, visible }
+        ? parseFloat(style.getPropertyValue('--edge-width')) >= 2
+        : getComputedStyle(focusSurface).backgroundImage !== 'none'
+      return { kind, visible, outline: style.outlineStyle }
     })
     if (!stop) break
     stops.push(stop)
   }
   const kinds = stops.map(stop => stop.kind)
+  expect(stops.filter(stop => stop.outline !== 'none')).toEqual([])
   expect(stops.every(stop => stop.visible)).toBe(true)
   expect(kinds.indexOf('tab')).toBeGreaterThan(-1)
   expect(kinds.indexOf('toggle')).toBeGreaterThan(-1)
@@ -165,6 +167,14 @@ test('keyboard reaches tabs, search and cards in order with a visible focus cue'
   await search.blur()
   expect(await lightStyle('transition-duration')).toBe('0s')
   expect(await lightStyle('opacity')).toBe('0')
+
+  await page.emulateMedia({ forcedColors: 'active' })
+  const games = page.getByRole('button', { name: '遊戲' })
+  await page.getByRole('button', { name: '全部' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(games).toBeFocused()
+  await expect(games).toHaveCSS('outline-style', 'solid')
+  await expect(games).toHaveCSS('outline-width', '2px')
 })
 
 test('hover scales only the artwork, and only for a fine pointer', async ({ page }) => {
