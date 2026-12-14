@@ -243,6 +243,35 @@ test('hiding the page suspends audio, showing it resumes, dispose removes the li
   assert.equal(s.doc.count(), 0)
 })
 
+test('returning to the page resumes audio interrupted by the browser', async () => {
+  const s = setup()
+  s.engine.unlock(); await flush()
+  s.ctx.state = 'interrupted'
+  s.doc.hidden = true; s.doc.fire('visibilitychange')
+  s.doc.hidden = false; s.doc.fire('visibilitychange')
+  s.engine.play('press')
+
+  assert.equal(s.ctx.state, 'running')
+  assert.ok(s.log.oscillators[0]?.started)
+  assert.equal(s.log.sources.length, 1, 'the original music loop is reused')
+})
+
+test('the next gesture recovers audio when resuming on return was blocked', async () => {
+  const s = setup()
+  s.engine.unlock(); await flush()
+  const resume = s.ctx.resume
+  s.ctx.resume = async () => { throw new Error('gesture required') }
+  s.doc.hidden = true; s.doc.fire('visibilitychange')
+  s.doc.hidden = false; s.doc.fire('visibilitychange')
+  s.ctx.state = 'interrupted'
+  s.ctx.resume = resume
+
+  s.engine.unlock()
+  s.engine.play('press')
+  assert.ok(s.log.oscillators[0]?.started)
+  assert.equal(s.log.sources.length, 1)
+})
+
 test('dispose cancels the pending music stop timer', async () => {
   const s = setup(); s.engine.unlock(); await flush(); await s.engine.toggleMusic()
   assert.doesNotThrow(() => s.engine.dispose())

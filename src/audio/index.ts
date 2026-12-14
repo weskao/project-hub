@@ -60,7 +60,7 @@ export function useAudio() {
   }
 }
 
-/** Delegated UI sounds: `data-sfx` on pointerdown/keyboard activation, `data-sfx-hover` on hover. Returns cleanup. */
+/** Delegated `data-sfx` sounds on mouse press, touch/pen release or keyboard activation. Returns cleanup. */
 export function installSfx(root: Document | HTMLElement): () => void {
   const e = getEngine()
   const mq = typeof matchMedia === 'function' ? matchMedia('(hover: hover) and (pointer: fine)') : null

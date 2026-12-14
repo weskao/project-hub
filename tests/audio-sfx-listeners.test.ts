@@ -29,12 +29,12 @@ const el = (attrs: Record<string, string>, parent: any = null): any => {
   return node
 }
 
-const setup = (over: { hover?: boolean; interval?: number } = {}) => {
+const setup = (over: { hover?: boolean; interval?: number; resume?: Promise<void> } = {}) => {
   const root = fakeRoot()
   const played: string[] = []
   let unlocks = 0, disposes = 0, t = 1000
   const cleanup = bindSfx(root, {
-    engine: { play: (n: string) => void played.push(n), unlock: () => void unlocks++, dispose: () => void disposes++ },
+    engine: { play: (n: string) => void played.push(n), unlock: () => { unlocks++; return over.resume }, dispose: () => void disposes++ },
     canHover: () => over.hover ?? true,
     hoverThrottleMs: over.interval ?? 100,
     names: sfxNames,
@@ -72,6 +72,23 @@ test('keyboard activation (click with detail 0) plays; a mouse click (detail 1) 
   s.root.fire('click', { target, detail: 0 })
   s.root.fire('click', { target, detail: 1 })
   assert.deepEqual(s.played, ['open'])
+})
+
+test('a touch release unlocks audio and plays once after an asynchronous resume', async () => {
+  const { promise, resolve } = Promise.withResolvers<void>()
+  const s = setup({ resume: promise })
+  const touch = { target: el({ 'data-sfx': 'tab' }), button: 0, pointerType: 'touch' }
+
+  s.root.fire('pointerdown', touch)
+  assert.equal(s.unlocks(), 0)
+  s.root.fire('pointerup', touch)
+  assert.equal(s.unlocks(), 1)
+  assert.deepEqual(s.played, [])
+
+  resolve()
+  await promise
+  s.root.fire('click', { ...touch, detail: 1 })
+  assert.deepEqual(s.played, ['tab'])
 })
 
 test('hover plays data-sfx-hover only when hover is supported', () => {
