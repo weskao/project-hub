@@ -307,6 +307,8 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(language).toHaveAttribute('aria-expanded', 'true')
   await expect(chinese).toHaveAttribute('aria-pressed', 'true')
   await expect(chinese).toBeFocused()
+  await expect(chinese).toHaveCSS('outline-style', 'none')
+  await expect(chinese.getByText('繁體中文', { exact: true })).toHaveCSS('text-decoration-line', 'underline')
   await expect(chinese.locator('.locale__check')).toBeVisible()
   await expect(english.locator('.locale__check')).toBeHidden()
   await page.keyboard.press('Tab')
@@ -316,15 +318,41 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(english).toBeHidden()
   await language.click()
   await settled(page)
-  const [triggerBox, englishBox] = await Promise.all([language.boundingBox(), english.boundingBox()])
-  expect(englishBox!.height).toBeGreaterThanOrEqual(44)
+  const languageMenu = page.getByRole('group', { name: '語言' })
+  const menu = (await languageMenu.boundingBox())!
+  const [triggerBox, englishBox, chineseBox] = await Promise.all([
+    language.boundingBox(), english.boundingBox(), chinese.boundingBox(),
+  ])
+  for (const box of [englishBox!, chineseBox!]) {
+    if (hasTouch) expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.height).toBeLessThanOrEqual(hasTouch ? 44 : 33)
+  }
+  expect(menu.height).toBeLessThanOrEqual(englishBox!.height + chineseBox!.height + 10)
+  const labelWidths = await languageMenu.locator('.locale__option-content > :first-child').evaluateAll(labels =>
+    labels.map(label => {
+      const text = document.createRange()
+      text.selectNodeContents(label)
+      return text.getBoundingClientRect().width
+    }))
+  expect(menu.width).toBeLessThanOrEqual(Math.max(...labelWidths) + 56)
+  const selectedRow = chinese.locator('.locale__option-content')
+  const otherRow = english.locator('.locale__option-content')
+  for (const row of [selectedRow, otherRow]) {
+    await expect(row).toBeVisible()
+    expect((await row.boundingBox())!.height).toBeLessThanOrEqual(33)
+  }
+  await expect(selectedRow).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  if (await finePointer(page)) {
+    await english.hover()
+    const selectedColor = await selectedRow.evaluate(row => getComputedStyle(row).backgroundColor)
+    await expect(otherRow).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(otherRow).not.toHaveCSS('background-color', selectedColor)
+  }
   expect(englishBox!.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height)
   expect(englishBox!.x).toBeGreaterThanOrEqual(0)
   expect(englishBox!.x + englishBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
   const { width, height } = page.viewportSize()!
   if (width < 600 || (width > height && height <= 600)) {
-    const menu = (await page.getByRole('group', { name: '語言' }).boundingBox())!
-    expect(menu.width).toBeLessThanOrEqual(192)
     expect(menu.x).toBeGreaterThanOrEqual(12)
     expect(width - (menu.x + menu.width)).toBeGreaterThanOrEqual(12)
     expect(menu.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height + 8)

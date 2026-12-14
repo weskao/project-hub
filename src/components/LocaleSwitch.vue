@@ -49,8 +49,10 @@ function selectLanguage(code: Locale) {
         :autofocus="locale === code"
         @click="selectLanguage(code)"
       >
-        <span>{{ $t(`locale.${code}.name`) }}</span>
-        <span class="locale__check" aria-hidden="true" />
+        <span class="locale__option-content">
+          <span>{{ $t(`locale.${code}.name`) }}</span>
+          <span class="locale__check" aria-hidden="true" />
+        </span>
       </button>
     </div>
   </div>
@@ -103,13 +105,11 @@ function selectLanguage(code: Locale) {
   inset-block-start: calc(var(--header-height) + var(--safe-top) + var(--space-2));
   inset-inline-end: max(var(--gutter), calc((100vw - var(--shell-max)) / 2));
   inline-size: max-content;
-  min-inline-size: min(24ch, 100%);
   max-inline-size: calc(100vw - 2 * var(--gutter) - var(--safe-left) - var(--safe-right));
   max-block-size: 50dvh;
-  gap: var(--space-1);
   overflow-y: auto;
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-1);
   border: var(--edge-width) solid var(--edge);
   border-radius: var(--cut-md);
   background: var(--menu-surface);
@@ -147,27 +147,34 @@ function selectLanguage(code: Locale) {
 
 .locale__option {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--icon);
-  align-items: center;
-  gap: var(--space-4);
-  min-block-size: var(--target);
-  padding: var(--space-1) var(--space-3);
+  align-content: center;
+  padding: 0;
   border: 0;
-  border-radius: var(--cut-xs);
   background: transparent;
   color: var(--text);
   text-align: start;
   font-size: var(--text-sm);
   font-weight: 600;
 }
-.locale__option[aria-pressed="true"] { background: var(--c-navy-700); }
-.locale__option:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+.locale__option-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--icon);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--cut-xs);
+}
+.locale__option[aria-pressed="true"] .locale__option-content { background: var(--c-navy-700); }
+.locale__option:focus-visible { outline: none; }
+.locale__option:focus-visible .locale__option-content > :first-child { text-decoration: underline; }
+
+@media (any-pointer: coarse) {
+  .locale__option { min-block-size: var(--target); }
+}
 
 @media (max-width: 599px), (orientation: landscape) and (max-height: 600px) {
   .locale__menu {
     --menu-inset: calc(var(--gutter) + var(--safe-right));
-    inline-size: var(--locale-menu-width);
-    min-inline-size: 0;
   }
   .locale__option { font-size: var(--text-body); }
 
@@ -188,7 +195,7 @@ function selectLanguage(code: Locale) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .locale__option:hover { background: var(--c-navy-600); }
+  .locale__option:hover .locale__option-content { background: var(--c-navy-600); }
 }
 
 .locale__check {
