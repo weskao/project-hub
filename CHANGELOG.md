@@ -1,3 +1,12 @@
+## [0.5.1] - 2026-12-14
+
+### 🐛 Bug Fixes
+
+- Include owner name in share title
+- **ui:** Compact language dropdown options
+- **ui:** Use color-only language selection
+- **ui:** Balance language dropdown proportions
+- **ui:** Replace outer keyboard focus outlines
 ## [0.5.0] - 2026-12-14
 
 ### 🐛 Bug Fixes
