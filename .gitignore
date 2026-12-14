@@ -7,3 +7,4 @@ test-results/
 ui-audit/
 .vercel
 .env.local
+.env*
