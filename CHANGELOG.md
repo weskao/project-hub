@@ -1,3 +1,19 @@
+## [0.4.1] - 2026-12-14
+
+### 🐛 Bug Fixes
+
+- **ui:** Improve mobile language menu and spacing
+- **release:** Format telegram success messages
+- **audio:** Recover playback on mobile
+
+### 📚 Documentation
+
+- **readme:** Add public vercel site link
+- **readme:** Show the social preview image
+
+### ⚙️ Miscellaneous Tasks
+
+- **projects:** Update skyline rush links
 ## [0.4.0] - 2026-12-13
 
 ### 🐛 Bug Fixes
