@@ -1,3 +1,12 @@
+## [0.5.0] - 2026-12-14
+
+### 🐛 Bug Fixes
+
+- Update project hub and skyline rush links
+
+### 📚 Documentation
+
+- **release:** Standardize english release notes
 ## [0.4.1] - 2026-12-14
 
 ### 🐛 Bug Fixes
