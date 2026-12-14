@@ -148,10 +148,16 @@ watchEffect(() => {
 .site-header__bar {
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0 var(--space-4);
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-2);
   min-height: var(--header-height);
 }
-.header-tools { flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-3); }
+.header-tools {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-3);
+  margin-inline-start: auto;
+}
 
 .brand {
   gap: var(--space-3);

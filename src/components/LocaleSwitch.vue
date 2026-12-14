@@ -163,6 +163,30 @@ function selectLanguage(code: Locale) {
 .locale__option[aria-pressed="true"] { background: var(--c-navy-700); }
 .locale__option:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
 
+@media (max-width: 599px), (orientation: landscape) and (max-height: 600px) {
+  .locale__menu {
+    --menu-inset: calc(var(--gutter) + var(--safe-right));
+    inline-size: var(--locale-menu-width);
+    min-inline-size: 0;
+  }
+  .locale__option { font-size: var(--text-body); }
+
+  @supports (position-area: block-end) {
+    .locale__menu {
+      position-area: block-end span-all;
+      margin-inline-end: var(--menu-inset);
+    }
+  }
+  @supports not (position-area: block-end) {
+    /* A wrapped header can be taller than the fallback header-height token. */
+    .locale__menu {
+      inset-block: auto calc(var(--gutter) + var(--safe-bottom));
+      inset-inline-end: var(--menu-inset);
+      transform-origin: right bottom;
+    }
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .locale__option:hover { background: var(--c-navy-600); }
 }

@@ -321,6 +321,14 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   expect(englishBox!.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height)
   expect(englishBox!.x).toBeGreaterThanOrEqual(0)
   expect(englishBox!.x + englishBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  const { width, height } = page.viewportSize()!
+  if (width < 600 || (width > height && height <= 600)) {
+    const menu = (await page.getByRole('group', { name: '語言' }).boundingBox())!
+    expect(menu.width).toBeLessThanOrEqual(192)
+    expect(menu.x).toBeGreaterThanOrEqual(12)
+    expect(width - (menu.x + menu.width)).toBeGreaterThanOrEqual(12)
+    expect(menu.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height + 8)
+  }
   if (page.viewportSize()!.width < 360) {
     const brand = (await page.locator('.brand').boundingBox())!
     expect(Math.abs(brand.y - triggerBox!.y)).toBeLessThan(1)
@@ -360,6 +368,14 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(page.getByRole('heading', { level: 1, name: '作品總覽' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
+})
+
+test('header controls keep breathing room above and below the row', async ({ page }) => {
+  await page.goto('/')
+  const header = (await page.getByRole('banner').boundingBox())!
+  const tools = (await page.locator('.header-tools').boundingBox())!
+  expect(tools.y - header.y).toBeGreaterThanOrEqual(8)
+  expect(header.y + header.height - (tools.y + tools.height)).toBeGreaterThanOrEqual(8)
 })
 
 test('the locale dropdown animates both ways and respects reduced motion', async ({ page }) => {
