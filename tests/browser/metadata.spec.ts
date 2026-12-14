@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('publishes a social card and the home-screen icons', async ({ page }) => {
   await page.goto('/')
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Wes Kao/, { timeout: 1000 })
   const socialCard = page.locator('meta[property="og:image"]')
   await expect(socialCard).toHaveCount(1, { timeout: 1000 })
   const socialImage = await socialCard.getAttribute('content')

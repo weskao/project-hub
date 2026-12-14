@@ -38,9 +38,18 @@ h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; }
 
-:focus-visible {
-  outline: var(--focus-width) solid var(--focus);
-  outline-offset: var(--focus-offset);
+:focus-visible { outline: none; }
+
+:where(a[href], button):not(:where(.hud-control, .locale__option)):focus-visible,
+.hud-control:focus-visible > .hud-control__light {
+  background: linear-gradient(currentColor, currentColor) center bottom var(--space-1) / var(--space-5) var(--focus-width) no-repeat;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: var(--focus-width) solid Highlight;
+    outline-offset: var(--focus-offset);
+  }
 }
 
 .sr-only {
@@ -58,7 +67,7 @@ img { display: block; max-width: 100%; }
   left: var(--space-3);
   z-index: 3;
   padding: var(--space-3) var(--space-4);
-  background: var(--c-ice-300);
+  background-color: var(--c-ice-300);
   color: var(--text-on-ice);
   font-weight: 700;
   transform: translateY(-120%);

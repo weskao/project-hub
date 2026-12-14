@@ -127,5 +127,5 @@ Personality: **Premium** — slow, controlled, no overshoot.
 
 ## Focus
 
-Keyboard focus is a 2px `--focus` outline, 3px off the control, on every interactive element.
-It is never removed, and hover or selection never look like it.
+Keyboard focus adds a short line inside links and buttons. The search field lights up its rim,
+and a focused language option changes its fill. Forced-colors mode uses system focus colors.
