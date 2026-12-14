@@ -39,6 +39,21 @@ against the verified build.
 Roll back: revert the bad commit on the deployed branch and run the workflow again. Take the
 site down: Settings → Pages → Unpublish, or `gh api -X DELETE 'repos/{owner}/{repo}/pages'`.
 
+## GitHub Release notes
+
+Use the tag as the release title, such as `v0.4.1`. For Project Hub, the `$release` intro,
+headings, bullets, and any upgrade instructions are all in English. After publishing,
+check the rendered GitHub Release against this format:
+
+1. Open with one short paragraph about the changes users will notice.
+2. Use `## What's Changed` and keep relevant subsections in this order.
+   `### ⚠️ Breaking Changes`, `### 🚀 Features`, `### 🐛 Bug Fixes`, `### 📚 Documentation`,
+   `### 🧪 Testing`, `### ⚙️ Other Changes`, and `### ⚠️ Known Issues`.
+3. Leave a blank line after each heading. Use sentence-case bullets with one change per
+   bullet and a period at the end. Retain scope labels as `**scope**` when useful, along
+   with any commands, issue links, version numbers, and commit references.
+4. End with `[Full changelog (vPREVIOUS...vCURRENT)](compare URL)` when there is a previous tag.
+
 ## Vercel
 
 Link the intended Vercel project with `npx vercel link`. Set the Actions secrets
