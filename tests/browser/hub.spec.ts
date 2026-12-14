@@ -40,7 +40,7 @@ test('shows games first, every project and its destinations without overflow', a
   await expect(page.getByRole('article').locator('.card__version')).toHaveText(projects.map(project => project.version))
   await expect(page.getByRole('article').getByText(/^(Vue|Three\.js|Canvas|PWA)$/i)).toHaveCount(0)
   const links = page.locator('a.project-cta')
-  await expect(links.nth(0)).toHaveAttribute('href', 'https://skyline-rush.vercel.app/')
+  await expect(links.nth(0)).toHaveAttribute('href', 'https://skyline-rush-prod.vercel.app/')
   await expect(links.nth(1)).toHaveAttribute('href', 'https://eclipse-survivors.vercel.app/')
   await expect(links.nth(2)).toHaveAttribute('href', 'https://weskao-profile.vercel.app/')
   await expect(links.nth(3)).toHaveAttribute('href', 'https://weskao.github.io/taiwan-election-2026-dashboard/')

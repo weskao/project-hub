@@ -46,6 +46,9 @@ Other. Pure rules live in `src/catalog.ts`.
 Publish the site through the release workflow. Manual production deployments and linking a
 Vercel project require the owner's direction.
 
+Follow the [Project Hub release notes format](docs/deploy.md#github-release-notes) when using
+`$release`.
+
 Release flow: first merge `develop` into `main`; after it is published, merge `main` back into
 `develop` (steps in `docs/deploy.md`).
 

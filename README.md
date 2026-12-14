@@ -7,8 +7,8 @@
 <p align="center"><em><strong>在同一個入口玩遊戲、試工具，探索 Wes Kao 的個人作品。<br>Play browser games, try tools, and explore Wes Kao’s projects in one place.</strong></em></p>
 
 <p align="center">
-  <a href="https://weskao.github.io/project-hub/"><strong>開啟 Project Hub 線上版 · Open Project Hub</strong></a>
-  · <a href="https://project-hub-tau-sage.vercel.app/"><strong>Vercel 線上版 · Vercel</strong></a>
+  <a href="https://project-hub-wes.vercel.app"><strong>開啟 Project Hub 線上版 · Open Project Hub</strong></a>
+  · <a href="https://weskao.github.io/project-hub/"><strong>GitHub Pages</strong></a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Project Hub 是單頁作品入口，將瀏覽器遊戲、個人網站和其他�
 
 | 作品 | 內容 |
 | --- | --- |
-| [Skyline Rush](https://skyline-rush.vercel.app/) | 3D 瀏覽器競速遊戲 |
+| [Skyline Rush](https://skyline-rush-prod.vercel.app/) | 3D 瀏覽器競速遊戲 |
 | [Eclipse Survivors](https://eclipse-survivors.vercel.app/) | 瀏覽器生存動作遊戲 |
 | [Wes Kao 個人網站](https://weskao-profile.vercel.app/) | 個人介紹與作品集 |
 | [選舉觀測站](https://weskao.github.io/taiwan-election-2026-dashboard/) | 台灣地方選舉結果與候選人資料 |
@@ -106,7 +106,7 @@ make verify
 
 ## CI 與部署
 
-GitHub Actions 會在 `main`、`develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。從 `main` 執行 `$release` 會透過版本標籤發布到 GitHub Pages。手動執行發布工作流程時也可選 Vercel（正式站：[project-hub-tau-sage.vercel.app](https://project-hub-tau-sage.vercel.app/)）。CI 失敗與部署結果會透過 Telegram 通知。設定與回滾步驟見 [部署指南](docs/deploy.md)。
+GitHub Actions 會在 `main`、`develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。從 `main` 執行 `$release` 會透過版本標籤發布到 GitHub Pages。手動執行發布工作流程時也可選 Vercel（正式站：[project-hub-wes.vercel.app](https://project-hub-wes.vercel.app)）。CI 失敗與部署結果會透過 Telegram 通知。設定與回滾步驟見 [部署指南](docs/deploy.md)。
 
 ## 授權與素材
 
