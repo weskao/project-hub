@@ -49,10 +49,7 @@ function selectLanguage(code: Locale) {
         :autofocus="locale === code"
         @click="selectLanguage(code)"
       >
-        <span class="locale__option-content">
-          <span>{{ $t(`locale.${code}.name`) }}</span>
-          <span class="locale__check" aria-hidden="true" />
-        </span>
+        <span class="locale__option-content">{{ $t(`locale.${code}.name`) }}</span>
       </button>
     </div>
   </div>
@@ -157,16 +154,10 @@ function selectLanguage(code: Locale) {
   font-weight: 600;
 }
 .locale__option-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--icon);
-  align-items: center;
-  gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--cut-xs);
 }
 .locale__option[aria-pressed="true"] .locale__option-content { background: var(--c-navy-700); }
-.locale__option:focus-visible { outline: none; }
-.locale__option:focus-visible .locale__option-content > :first-child { text-decoration: underline; }
 
 @media (any-pointer: coarse) {
   .locale__option { min-block-size: var(--target); }
@@ -194,20 +185,29 @@ function selectLanguage(code: Locale) {
   }
 }
 
+.locale__option:focus-visible { outline: none; }
+.locale__option:focus-visible .locale__option-content {
+  background: var(--focus);
+  color: var(--text-on-ice);
+}
 @media (hover: hover) and (pointer: fine) {
-  .locale__option:hover .locale__option-content { background: var(--c-navy-600); }
+  .locale__option:hover .locale__option-content {
+    background: var(--c-navy-600);
+    color: var(--text);
+  }
 }
-
-.locale__check {
-  visibility: hidden;
-  justify-self: center;
-  inline-size: var(--space-2);
-  block-size: var(--space-3);
-  border: solid var(--accent);
-  border-width: 0 var(--focus-width) var(--focus-width) 0;
-  transform: translateY(-12%) rotate(45deg);
+@media (forced-colors: active) {
+  .locale__option[aria-pressed="true"] .locale__option-content {
+    forced-color-adjust: none;
+    background: SelectedItem;
+    color: SelectedItemText;
+  }
+  .locale__option:focus-visible .locale__option-content {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
-[aria-pressed="true"] .locale__check { visibility: visible; }
 
 @starting-style {
   .locale__menu:popover-open { opacity: 0; transform: var(--closed-transform); }
