@@ -32,7 +32,7 @@ Project Hub 是單頁作品入口，將瀏覽器遊戲、個人網站和其他�
 
 | 作品 | 內容 |
 | --- | --- |
-| [Skyline Rush](https://weskao.github.io/skyline-rush/) | 3D 瀏覽器競速遊戲 |
+| [Skyline Rush](https://skyline-rush.vercel.app/) | 3D 瀏覽器競速遊戲 |
 | [Eclipse Survivors](https://eclipse-survivors.vercel.app/) | 瀏覽器生存動作遊戲 |
 | [Wes Kao 個人網站](https://weskao-profile.vercel.app/) | 個人介紹與作品集 |
 | [選舉觀測站](https://weskao.github.io/taiwan-election-2026-dashboard/) | 台灣地方選舉結果與候選人資料 |

@@ -23,9 +23,8 @@ const variant = (name: string, width: number, height: number): ImageVariant =>
 export const projects: readonly Project[] = [
   {
     id: 'skyline-rush', enabled: true, category: 'games',
-    url: 'https://weskao.github.io/skyline-rush/',
+    url: 'https://skyline-rush.vercel.app/',
     version: versions['weskao/skyline-rush'],
-    secondary: { url: 'https://github.com/weskao/skyline-rush', enabled: true },
     images: { desktop: variant('skyline-desktop', 1280, 720), tablet: variant('skyline-tablet', 960, 720), mobile: variant('skyline-mobile', 768, 960) },
     tags: ['vue', 'threejs', 'browser-game'],
   },
