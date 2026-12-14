@@ -31,7 +31,7 @@ function selectLanguage(code: Locale) {
     <div
       id="locale-menu"
       ref="menu"
-      class="locale__menu"
+      class="hud-plate locale__menu"
       popover="auto"
       role="group"
       :aria-label="$t('a11y.language')"
@@ -49,7 +49,10 @@ function selectLanguage(code: Locale) {
         :autofocus="locale === code"
         @click="selectLanguage(code)"
       >
-        <span class="locale__option-content">{{ $t(`locale.${code}.name`) }}</span>
+        <span class="locale__option-content">
+          {{ $t(`locale.${code}.name`) }}
+          <span class="locale__option-mark" aria-hidden="true">✓</span>
+        </span>
       </button>
     </div>
   </div>
@@ -95,6 +98,8 @@ function selectLanguage(code: Locale) {
 }
 
 .locale__menu {
+  --cut: var(--cut-sm);
+  --plate-fill: var(--menu-surface);
   --closed-transform: translateY(calc(-1 * var(--space-2))) scale(var(--press-scale));
   --menu-duration: var(--dur-press);
   position: fixed;
@@ -107,9 +112,8 @@ function selectLanguage(code: Locale) {
   overflow-y: auto;
   margin: 0;
   padding: var(--space-1);
-  border: var(--edge-width) solid var(--edge);
-  border-radius: var(--cut-md);
-  background: var(--menu-surface);
+  border: var(--edge-width) solid transparent;
+  background: transparent;
   color: var(--text);
   box-shadow: var(--shadow-card);
   opacity: 0;
@@ -156,11 +160,21 @@ function selectLanguage(code: Locale) {
 .locale__option-content {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   min-block-size: var(--target);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--cut-xs);
 }
-.locale__option[aria-pressed="true"] .locale__option-content { background: var(--c-navy-700); }
+.locale__option-mark {
+  visibility: hidden;
+  flex: none;
+  color: var(--accent);
+}
+.locale__option[aria-pressed="true"] .locale__option-content {
+  background: color-mix(in srgb, var(--accent) 16%, var(--menu-surface));
+}
+.locale__option[aria-pressed="true"] .locale__option-mark { visibility: visible; }
 
 @media (max-width: 599px), (orientation: landscape) and (max-height: 600px) {
   .locale__menu {
@@ -184,25 +198,32 @@ function selectLanguage(code: Locale) {
 
 .locale__option:focus-visible { outline: none; }
 .locale__option:focus-visible .locale__option-content {
-  background: var(--focus);
-  color: var(--text-on-ice);
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
 }
 @media (hover: hover) and (pointer: fine) {
-  .locale__option:hover .locale__option-content {
+  .locale__option[aria-pressed="false"]:hover .locale__option-content {
     background: var(--c-navy-600);
-    color: var(--text);
   }
 }
 @media (forced-colors: active) {
+  .locale__menu {
+    --plate-fill: Canvas;
+    --plate-edge: CanvasText;
+    --edge-sheen: none;
+  }
+  .locale__menu::before, .locale__menu::after { forced-color-adjust: none; }
   .locale__option[aria-pressed="true"] .locale__option-content {
     forced-color-adjust: none;
     background: SelectedItem;
     color: SelectedItemText;
   }
-  .locale__option:focus-visible .locale__option-content {
+  .locale__option[aria-pressed="true"] .locale__option-mark {
     forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
+    color: SelectedItemText;
+  }
+  .locale__option:focus-visible .locale__option-content {
+    outline-color: Highlight;
   }
 }
 
