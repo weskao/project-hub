@@ -20,11 +20,10 @@ test('every enabled project has an https URL, release version and unique id', ()
 test('the catalog links to the public project destinations', () => {
   const urls = externalLinks(site, projects).map(link => link.url)
   assert.deepEqual(urls.sort(), [
-    'https://weskao.github.io/skyline-rush/',
+    'https://skyline-rush.vercel.app/',
     'https://eclipse-survivors.vercel.app/',
     'https://weskao-profile.vercel.app/',
     'https://weskao.github.io/taiwan-election-2026-dashboard/',
-    'https://github.com/weskao/skyline-rush',
     'https://github.com/weskao/taiwan-election-2026-dashboard',
     'https://github.com/weskao',
   ].sort())

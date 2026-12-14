@@ -166,35 +166,36 @@ export function createEngine(deps: EngineDeps) {
     if (!ctx) return
     if (doc?.hidden) {
       if (ctx.state === 'running') { suspendedByUs = true; quiet(ctx.suspend()) }
-    } else if (suspendedByUs) {
-      suspendedByUs = false
-      quiet(ctx.resume())
+    } else {
+      unlock()
     }
   }
 
-  function unlock(): void {
-    if (disposed || (!avail.music && !avail.sfx)) return
-    if (ctx) {
-      if (ctx.state === 'suspended' && !doc?.hidden) quiet(ctx.resume())
-      return
+  function unlock(): Promise<void> | void {
+    if (disposed || doc?.hidden || (!avail.music && !avail.sfx)) return
+    if (!ctx) {
+      if (!deps.hasUserActivation()) return
+      try {
+        const context = deps.createContext()
+        if (!context) return
+        const gain = context.createGain()
+        gain.gain.value = clampVolume(config.outputGain)
+        gain.connect(context.destination)
+        output = gain
+        ctx = context
+      } catch { return }
+      doc?.addEventListener('visibilitychange', onVisibility)
+      if (musicOn) void startMusic()
     }
-    if (!deps.hasUserActivation()) return
-    try {
-      const context = deps.createContext()
-      if (!context) return
-      const gain = context.createGain()
-      gain.gain.value = clampVolume(config.outputGain)
-      gain.connect(context.destination)
-      output = gain
-      ctx = context
-    } catch { return }
-    if (ctx.state === 'suspended') quiet(ctx.resume())
-    doc?.addEventListener('visibilitychange', onVisibility)
-    if (musicOn) void startMusic()
+    if (!suspendedByUs && ctx.state !== 'suspended' && ctx.state !== 'interrupted') return
+    suspendedByUs = false
+    const resumed = ctx.resume()
+    quiet(resumed)
+    return resumed
   }
 
   function play(name: SfxName): void {
-    if (!ctx || !output || !sfxOn || ctx.state !== 'running' || !soundEnabled(config, name)) return
+    if (!ctx || !output || doc?.hidden || !sfxOn || ctx.state !== 'running' || !soundEnabled(config, name)) return
     try { playTones(ctx, config.sfx.sounds[name].tones, config.sfx.volume, output) } catch { /* silent */ }
   }
 
@@ -248,7 +249,7 @@ export interface ListenerRoot {
 }
 
 export interface BindDeps {
-  engine: { play(name: SfxName): void; unlock(): void; dispose(): void }
+  engine: Pick<Engine, 'play' | 'unlock' | 'dispose'>
   canHover: () => boolean
   hoverThrottleMs: number
   /** Valid sound names (the config keys); anything else in a data attribute is ignored. */
@@ -266,18 +267,25 @@ export function bindSfx(root: ListenerRoot, deps: BindDeps): () => void {
   const { engine } = deps
   const hoverGate = createThrottle(deps.hoverThrottleMs, deps.now)
 
-  const onPointerDown = (e: any) => {
-    engine.unlock()
+  const onPress = (e: any) => {
+    const resumed = engine.unlock()
     if (e.button > 0) return
     const name = nameOf(deps.names, e.target, 'data-sfx')
-    if (name) engine.play(name)
+    if (!name) return
+    if (resumed) void resumed.then(() => engine.play(name), () => {})
+    else engine.play(name)
   }
-  // keyboard activation of a button/link arrives as a click with detail 0; pointer clicks already sounded on pointerdown
+  // Touch and pen grant user activation on release.
+  const onPointerDown = (e: any) => {
+    if (!e.pointerType || e.pointerType === 'mouse') onPress(e)
+  }
+  const onPointerUp = (e: any) => {
+    if (e.pointerType && e.pointerType !== 'mouse') onPress(e)
+  }
+  // Keyboard and assistive activation arrive as a click with detail 0.
   const onClick = (e: any) => {
-    engine.unlock()
-    if (e.detail !== 0) return
-    const name = nameOf(deps.names, e.target, 'data-sfx')
-    if (name) engine.play(name)
+    if (e.detail === 0) onPress(e)
+    else engine.unlock()
   }
   const onPointerOver = (e: any) => {
     if (!deps.canHover()) return
@@ -288,7 +296,9 @@ export function bindSfx(root: ListenerRoot, deps: BindDeps): () => void {
     if (hoverGate()) engine.play(name)
   }
 
-  const handlers: Array<[string, (e: any) => void]> = [['pointerdown', onPointerDown], ['click', onClick], ['pointerover', onPointerOver]]
+  const handlers: Array<[string, (e: any) => void]> = [
+    ['pointerdown', onPointerDown], ['pointerup', onPointerUp], ['click', onClick], ['pointerover', onPointerOver],
+  ]
   for (const [type, fn] of handlers) root.addEventListener(type, fn)
   return () => {
     for (const [type, fn] of handlers) root.removeEventListener(type, fn)

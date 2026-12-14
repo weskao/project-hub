@@ -40,13 +40,13 @@ test('shows games first, every project and its destinations without overflow', a
   await expect(page.getByRole('article').locator('.card__version')).toHaveText(projects.map(project => project.version))
   await expect(page.getByRole('article').getByText(/^(Vue|Three\.js|Canvas|PWA)$/i)).toHaveCount(0)
   const links = page.locator('a.project-cta')
-  await expect(links.nth(0)).toHaveAttribute('href', 'https://weskao.github.io/skyline-rush/')
+  await expect(links.nth(0)).toHaveAttribute('href', 'https://skyline-rush.vercel.app/')
   await expect(links.nth(1)).toHaveAttribute('href', 'https://eclipse-survivors.vercel.app/')
   await expect(links.nth(2)).toHaveAttribute('href', 'https://weskao-profile.vercel.app/')
   await expect(links.nth(3)).toHaveAttribute('href', 'https://weskao.github.io/taiwan-election-2026-dashboard/')
   await expect(page.getByRole('article').nth(1).getByRole('link')).toHaveCount(1)
   await expect(page.getByRole('article').nth(2).getByRole('link')).toHaveCount(1)
-  await expect(page.getByRole('article').getByRole('link', { name: 'GitHub' })).toHaveCount(2)
+  await expect(page.getByRole('article').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/weskao/taiwan-election-2026-dashboard')
   await expect(page.locator('header').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/weskao')
   await loadedSources(page)
   expect(await noOverflow(page)).toBe(true)
@@ -321,6 +321,14 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   expect(englishBox!.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height)
   expect(englishBox!.x).toBeGreaterThanOrEqual(0)
   expect(englishBox!.x + englishBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  const { width, height } = page.viewportSize()!
+  if (width < 600 || (width > height && height <= 600)) {
+    const menu = (await page.getByRole('group', { name: '語言' }).boundingBox())!
+    expect(menu.width).toBeLessThanOrEqual(192)
+    expect(menu.x).toBeGreaterThanOrEqual(12)
+    expect(width - (menu.x + menu.width)).toBeGreaterThanOrEqual(12)
+    expect(menu.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height + 8)
+  }
   if (page.viewportSize()!.width < 360) {
     const brand = (await page.locator('.brand').boundingBox())!
     expect(Math.abs(brand.y - triggerBox!.y)).toBeLessThan(1)
@@ -360,6 +368,14 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(page.getByRole('heading', { level: 1, name: '作品總覽' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '遊戲' })).toBeVisible()
+})
+
+test('header controls keep breathing room above and below the row', async ({ page }) => {
+  await page.goto('/')
+  const header = (await page.getByRole('banner').boundingBox())!
+  const tools = (await page.locator('.header-tools').boundingBox())!
+  expect(tools.y - header.y).toBeGreaterThanOrEqual(8)
+  expect(header.y + header.height - (tools.y + tools.height)).toBeGreaterThanOrEqual(8)
 })
 
 test('the locale dropdown animates both ways and respects reduced motion', async ({ page }) => {

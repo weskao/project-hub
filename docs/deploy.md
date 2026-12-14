@@ -60,6 +60,10 @@ Rollback in the Vercel dashboard to restore a previous deployment.
 Project Hub CI reports failures from branch pushes, manual runs, and same-repository pull
 requests. The publishing workflow reports both deployment failures and verified deployments.
 
+Verified deployments use Telegram Rich Messages. For a release tag, the notification includes
+the published GitHub Release notes and intro when available, followed by links to the release,
+the workflow run, and the live site. Long announcements are sent in numbered messages.
+
 In a terminal, set the bot token and the destination chat ID as Actions secrets. Each command
 prompts for its value.
 

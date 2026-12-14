@@ -4,6 +4,36 @@ import { audioConfig } from '../../src/config/audio.ts'
 
 const zh = JSON.parse(readFileSync(new URL('../../src/i18n/locales/zh-TW.json', import.meta.url), 'utf8'))
 
+test.describe('touch audio', () => {
+  test.use({ hasTouch: true })
+
+  test('the first tap starts the music loop and plays the tab sound once', async ({ page }) => {
+    await page.addInitScript(() => {
+      const starts: string[] = []
+      Object.assign(window, { audioStarts: starts })
+      let released = false
+      document.addEventListener('pointerup', () => { released = true }, { capture: true })
+      const startTone = OscillatorNode.prototype.start
+      OscillatorNode.prototype.start = function (...args) {
+        startTone.apply(this, args)
+        starts.push(released ? 'tone' : 'early tone')
+      }
+      const startTrack = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        startTrack.apply(this, args)
+        if (this.loop) starts.push('loop')
+      }
+    })
+    await page.goto('/')
+    const starts = () => page.evaluate(() => Reflect.get(window, 'audioStarts') as string[])
+    expect(await starts()).toEqual([])
+
+    await page.getByRole('button', { name: zh.tabs.games }).tap()
+
+    await expect.poll(async () => (await starts()).sort()).toEqual(['loop', 'tone', 'tone'])
+  })
+})
+
 test('music starts on the first interaction by default and both mute choices persist', async ({ page }) => {
   const audioRequests: string[] = []
   page.on('request', request => { if (request.url().includes(audioConfig.music.src)) audioRequests.push(request.url()) })
