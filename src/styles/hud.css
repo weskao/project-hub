@@ -161,39 +161,50 @@
    Keep popover placement in the consumer; material, motion and interaction live here. */
 .hud-dropdown-menu {
   /* Layout only: each item owns its chamfered face, rim and glow. */
-  --dropdown-offset: calc(-1 * var(--space-2));
-  --closed-transform: translateY(var(--dropdown-offset)) scale(var(--press-scale));
   --menu-duration: var(--dur-press);
   display: none;
-  gap: var(--space-1);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: clip;
   margin: 0;
-  padding: calc(var(--space-1) + var(--edge-width));
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--text);
   box-shadow: none;
   opacity: 0;
-  transform: var(--closed-transform);
   pointer-events: none;
   interactivity: inert;
   transition:
     opacity var(--menu-duration) var(--ease-out),
-    transform var(--menu-duration) var(--ease-out),
     display var(--menu-duration) allow-discrete,
     overlay var(--menu-duration) allow-discrete;
 }
 .hud-dropdown-menu:popover-open {
   --menu-duration: var(--dur-state);
-  display: grid;
+  display: block;
   opacity: 1;
-  transform: none;
   pointer-events: auto;
   interactivity: auto;
 }
+/* Keep the viewport fixed while the full-size buttons slide out from its top.
+   The inner scrollport owns scrolling; clipping never moves over the trigger. */
+.hud-dropdown-menu__items {
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--space-1) + var(--edge-width));
+  transform: translateY(-100%);
+  transition: transform var(--menu-duration) var(--ease-out);
+}
+.hud-dropdown-menu:popover-open > .hud-dropdown-menu__items {
+  transform: translateY(0);
+}
 @starting-style {
-  .hud-dropdown-menu:popover-open { opacity: 0; transform: var(--closed-transform); }
+  .hud-dropdown-menu:popover-open { opacity: 0; }
+  .hud-dropdown-menu:popover-open > .hud-dropdown-menu__items {
+    transform: translateY(-100%);
+  }
 }
 .hud-dropdown-item {
   --slant: var(--cut-sm);

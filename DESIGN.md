@@ -83,8 +83,9 @@ stay at or under 10% opacity so those numbers hold.
 - **Dropdowns.** Each option is a shared HUD button with the trigger's slanted geometry, metallic
   gradient, edge light and press/hover feedback. The selected option uses the cyan rim and glow
   plus a checkmark. The menu container is transparent and frameless; only the individual HUD
-  buttons draw their own rims. The menu opens and closes from its anchored edge using the shared
-  state/press durations, with no motion when reduced motion is requested.
+  buttons draw their own rims. A fixed clipping viewport reveals the full-size items by sliding
+  them downward from the top on opening and retracting them upward on closing, without scaling
+  or shifting the trigger. Use the shared state/press durations and honor reduced motion.
 - **Icons** are optional raster files named in the config. A missing icon leaves text only.
   Small glyphs (search, outbound arrow) are drawn in CSS or text. No SVG assets, no icon package.
 

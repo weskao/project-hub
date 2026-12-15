@@ -37,21 +37,23 @@ function selectLanguage(code: Locale) {
       :aria-label="$t('a11y.language')"
       @beforetoggle="open = $event.newState === 'open'"
     >
-      <HudButton
-        v-for="code in site.locales"
-        :key="code"
-        variant="dropdown"
-        class="locale__option"
-        :lang="code"
-        :aria-pressed="locale === code"
-        :autofocus="locale === code"
-        @click="selectLanguage(code)"
-      >
-        <span class="hud-dropdown-item__content locale__option-content">
-          {{ $t(`locale.${code}.name`) }}
-          <span class="hud-dropdown-item__mark locale__option-mark" aria-hidden="true">✓</span>
-        </span>
-      </HudButton>
+      <div class="hud-dropdown-menu__items">
+        <HudButton
+          v-for="code in site.locales"
+          :key="code"
+          variant="dropdown"
+          class="locale__option"
+          :lang="code"
+          :aria-pressed="locale === code"
+          :autofocus="locale === code"
+          @click="selectLanguage(code)"
+        >
+          <span class="hud-dropdown-item__content locale__option-content">
+            {{ $t(`locale.${code}.name`) }}
+            <span class="hud-dropdown-item__mark locale__option-mark" aria-hidden="true">✓</span>
+          </span>
+        </HudButton>
+      </div>
     </div>
   </div>
 </template>
@@ -103,7 +105,6 @@ function selectLanguage(code: Locale) {
   inline-size: 9rem;
   max-inline-size: calc(100vw - 2 * var(--gutter) - var(--safe-left) - var(--safe-right));
   max-block-size: 50dvh;
-  transform-origin: right top;
 }
 @supports (position-area: block-end) {
   .locale { anchor-name: --locale-trigger; }
@@ -130,8 +131,6 @@ function selectLanguage(code: Locale) {
     .locale__menu {
       inset-block: auto calc(var(--gutter) + var(--safe-bottom));
       inset-inline-end: var(--menu-inset);
-      transform-origin: right bottom;
-      --dropdown-offset: var(--space-2);
     }
   }
 }

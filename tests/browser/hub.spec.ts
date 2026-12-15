@@ -452,15 +452,46 @@ test('the locale dropdown animates both ways and respects reduced motion', async
   const trigger = page.getByRole('button', { name: '語言' })
   const transitions = () => trigger.evaluate((button: HTMLButtonElement) => {
     button.click()
-    return button.popoverTargetElement!.getAnimations()
-      .filter(animation => animation instanceof CSSTransition)
-      .map(animation => animation.transitionProperty)
+    const menu = button.popoverTargetElement!
+    const items = menu.querySelector<HTMLElement>('.hud-dropdown-menu__items')!
+    // Inspect the actual CSS transitions on both the stationary viewport and moving items.
+    const animations = menu.getAnimations({ subtree: true })
+      .filter((animation): animation is CSSTransition => animation instanceof CSSTransition)
+    const slide = animations.find(animation =>
+      animation.transitionProperty === 'transform' &&
+      (animation.effect as KeyframeEffect).target === items)
+    let direction = 0
+    let scaleUnchanged = true
+    if (slide) {
+      const previousTime = slide.currentTime
+      slide.pause()
+      const duration = Number(slide.effect!.getComputedTiming().duration)
+      slide.currentTime = duration * 0.1
+      const start = new DOMMatrixReadOnly(getComputedStyle(items).transform)
+      slide.currentTime = duration * 0.9
+      const end = new DOMMatrixReadOnly(getComputedStyle(items).transform)
+      direction = Math.sign(end.m42 - start.m42)
+      scaleUnchanged = [start, end].every(matrix => matrix.m11 === 1 && matrix.m22 === 1)
+      slide.currentTime = previousTime
+      slide.play()
+    }
+    return {
+      properties: animations.map(animation => animation.transitionProperty),
+      direction,
+      scaleUnchanged,
+    }
   })
   const menu = page.locator('#locale-menu')
 
-  expect(await transitions()).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  const opening = await transitions()
+  expect(opening.properties).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  expect(opening.direction).toBe(1)
+  expect(opening.scaleUnchanged).toBe(true)
   await settled(page)
-  expect(await transitions()).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  const closing = await transitions()
+  expect(closing.properties).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  expect(closing.direction).toBe(-1)
+  expect(closing.scaleUnchanged).toBe(true)
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   await expect(menu).toHaveCSS('pointer-events', 'none')
   await expect(menu).toBeHidden()
@@ -478,9 +509,9 @@ test('the locale dropdown animates both ways and respects reduced motion', async
   await expect(menu).toBeHidden()
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(await transitions()).toEqual([])
+  expect((await transitions()).properties).toEqual([])
   await expect(menu).toBeVisible()
-  expect(await transitions()).toEqual([])
+  expect((await transitions()).properties).toEqual([])
   await expect(menu).toBeHidden()
 })
 
