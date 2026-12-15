@@ -30,6 +30,21 @@ Other. Pure rules live in `src/catalog.ts`.
 - 320px and up, no horizontal scroll, ≥ 44px touch targets, semantic links, visible focus.
 - Animate only `transform`/`opacity`; honour `prefers-reduced-motion`; hover effects only under
   `(hover: hover) and (pointer: fine)`.
+- All dropdown menus, popovers, trigger buttons and individual dropdown items must share a
+  consistent visual design language: backgrounds, gradients, borders, corner geometry, shadows,
+  interactive animations, hover/pressed/selected/focus states and sound effects. Reuse
+  `HudButton.vue`, the shared HUD styles in `src/styles/hud.css` and design tokens; do not
+  duplicate markup, CSS, motion or audio logic. Items must retain the trigger's material and
+  dimensional quality while keeping the selected state clear. A dropdown composed of framed HUD
+  buttons must use a transparent, frameless container; do not draw a second outer rim or panel
+  shadow around those buttons. Keep each option's glow on its own slanted HUD silhouette,
+  using the same drop shadow and clipped focus light as tabs; reserve sufficient glow clearance
+  inside the animated scrollport so its rectangular bounds cannot visibly crop the settled glow.
+  Reveal dropdown items downward and retract them upward within a
+  stationary clipping viewport; never scale the item geometry or text. Animate from
+  the trigger edge, disable interaction during dismissal, honor reduced motion, preserve keyboard
+  focus and native dismissal, and verify desktop, phone, tablet and foldable layouts. Apply this
+  rule project-wide, not only to the language menu.
 - No canvas, particle systems or per-frame JS; clean up every listener, timer and observer;
   pause background work when the page is hidden.
 

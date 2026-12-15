@@ -328,11 +328,21 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await page.keyboard.press('Tab')
   await expect(english).toBeFocused()
   await expect(english).toHaveCSS('outline-style', 'none')
-  await expect(chineseRow).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  const selectedColor = await chineseRow.evaluate(row => getComputedStyle(row).backgroundColor)
-  await expect(englishRow).toHaveCSS('outline-style', 'solid')
-  await expect(englishRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  // Items now paint through the same HUD pseudo-elements as the trigger.
+  const face = (control: Locator) => control.evaluate(el => getComputedStyle(el, '::after').backgroundImage)
+  const rim = (control: Locator) => control.evaluate(el => getComputedStyle(el, '::before').backgroundImage)
+  const sheen = (control: Locator) => control.locator('.hud-control__light').evaluate(el => getComputedStyle(el, '::before').opacity)
+  const selectedFace = await face(chinese)
+  const idleFace = await face(english)
+  const selectedRim = await rim(chinese)
+  expect(selectedFace).toBe(await face(language))
+  expect(selectedFace).not.toBe(idleFace)
+  expect(selectedFace).not.toBe('none')
+  expect(selectedRim).not.toBe(await rim(english))
+  await expect(englishRow).toHaveCSS('outline-style', 'none')
   await expect(chineseRow).toHaveCSS('outline-style', 'none')
+  await expect(english.locator('.hud-control__light')).not.toHaveCSS('background-image', 'none')
+  await expect(chinese.locator('.hud-control__light')).toHaveCSS('background-image', 'none')
   await page.keyboard.press('Escape')
   await expect(language).toBeFocused()
   await expect(english).toBeHidden()
@@ -340,28 +350,60 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await language.click()
   await settled(page)
   const languageMenu = page.getByRole('group', { name: '語言' })
+  await expect(languageMenu).not.toHaveClass(/\bhud-plate\b/)
+  await expect(languageMenu).toHaveCSS('border-top-width', '0px')
+  await expect(languageMenu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(languageMenu).toHaveCSS('box-shadow', 'none')
+  expect(await languageMenu.evaluate(el => ['::before', '::after'].map(pseudo => getComputedStyle(el, pseudo).content))).toEqual(['none', 'none'])
   const menu = (await languageMenu.boundingBox())!
   const [triggerBox, englishBox, chineseBox] = await Promise.all([
     language.boundingBox(), english.boundingBox(), chinese.boundingBox(),
   ])
-  expect(menu.width).toBe(144)
+  const gutter = await languageMenu.locator('.hud-dropdown-menu__items').evaluate(el => parseFloat(getComputedStyle(el).paddingLeft))
+  expect(gutter).toBeGreaterThanOrEqual(16)
+  expect(menu.width).toBe(134 + 2 * gutter)
+  // Compare the real selected tab and option: one contour and one shadow owner.
+  const selectedTab = page.locator('.hud-tab[aria-pressed="true"]')
+  const tabFilter = await selectedTab.evaluate(el => getComputedStyle(el).filter)
+  expect(tabFilter).toContain('drop-shadow')
+  await expect(chinese).toHaveCSS('filter', tabFilter)
+  await expect(languageMenu).toHaveCSS('filter', 'none')
+  const clip = (control: Locator) => control.evaluate(el => getComputedStyle(el, '::before').clipPath)
+  expect(await clip(chinese)).toContain('polygon(')
+  expect(await clip(english)).toBe(await clip(chinese))
   for (const [row, buttonBox] of [[englishRow, englishBox!], [chineseRow, chineseBox!]] as const) {
     await expect(row).toBeVisible()
     await expect(row).toHaveCSS('font-size', '15px')
     expect(buttonBox.height).toBe(44)
     expect(await row.boundingBox()).toEqual(buttonBox)
   }
-  expect(menu.height).toBe(102)
-  await expect(chineseRow).toHaveCSS('background-color', selectedColor)
-  await expect(englishRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  expect(menu.height).toBe(92 + 2 * gutter)
+  for (const item of [chineseBox!, englishBox!]) {
+    expect(item.x - menu.x).toBeGreaterThanOrEqual(gutter - 0.5)
+    expect(menu.x + menu.width - item.x - item.width).toBeGreaterThanOrEqual(gutter - 0.5)
+  }
+  expect(chineseBox!.y - menu.y).toBeGreaterThanOrEqual(gutter - 0.5)
+  expect(menu.y + menu.height - englishBox!.y - englishBox!.height).toBeGreaterThanOrEqual(gutter - 0.5)
+  expect(await face(chinese)).toBe(selectedFace)
+  expect(await face(english)).toBe(idleFace)
+  for (const item of [chinese, english]) {
+    await expect(item).toHaveClass(/hud-control/)
+    await expect(item).toHaveClass(/hud-press/)
+    await expect(item).toHaveAttribute('data-sfx', 'press')
+    await expect(item).toHaveAttribute('data-sfx-hover', 'hover')
+    await expect(item.locator('.hud-control__light')).toHaveCount(1)
+  }
   if (await finePointer(page)) {
     await english.hover()
-    await expect(englishRow).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-    await expect(englishRow).not.toHaveCSS('background-color', selectedColor)
+    await expect.poll(() => sheen(english)).toBe('1')
+    expect(await rim(english)).toContain('gradient')
+    expect(await face(english)).toBe(idleFace)
     await expect(chineseMark).toBeVisible()
     await chinese.hover()
-    await expect(chineseRow).toHaveCSS('background-color', selectedColor)
-    await expect(englishRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect.poll(() => sheen(chinese)).toBe('1')
+    await expect.poll(() => sheen(english)).toBe('0')
+    expect(await face(chinese)).toBe(selectedFace)
+    expect(await face(english)).toBe(idleFace)
   }
   expect(englishBox!.y).toBeGreaterThanOrEqual(triggerBox!.y + triggerBox!.height)
   expect(englishBox!.x).toBeGreaterThanOrEqual(0)
@@ -408,7 +450,8 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(english).toHaveAttribute('aria-pressed', 'true')
   await expect(englishMark).toBeVisible()
   await expect(chineseMark).toBeHidden()
-  await expect(englishRow).toHaveCSS('background-color', selectedColor)
+  expect(await face(english)).toBe(selectedFace)
+  expect(await face(chinese)).toBe(idleFace)
   await chinese.click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(page.getByRole('heading', { level: 1, name: '作品總覽' })).toBeVisible()
@@ -428,21 +471,66 @@ test('the locale dropdown animates both ways and respects reduced motion', async
   const trigger = page.getByRole('button', { name: '語言' })
   const transitions = () => trigger.evaluate((button: HTMLButtonElement) => {
     button.click()
-    return button.popoverTargetElement!.getAnimations()
-      .filter(animation => animation instanceof CSSTransition)
-      .map(animation => animation.transitionProperty)
+    const menu = button.popoverTargetElement!
+    const items = menu.querySelector<HTMLElement>('.hud-dropdown-menu__items')!
+    // Inspect the actual CSS transitions on both the stationary viewport and moving items.
+    const animations = menu.getAnimations({ subtree: true })
+      .filter((animation): animation is CSSTransition => animation instanceof CSSTransition)
+    const slide = animations.find(animation =>
+      animation.transitionProperty === 'transform' &&
+      (animation.effect as KeyframeEffect).target === items)
+    let direction = 0
+    let scaleUnchanged = true
+    if (slide) {
+      const previousTime = slide.currentTime
+      slide.pause()
+      const duration = Number(slide.effect!.getComputedTiming().duration)
+      slide.currentTime = duration * 0.1
+      const start = new DOMMatrixReadOnly(getComputedStyle(items).transform)
+      slide.currentTime = duration * 0.9
+      const end = new DOMMatrixReadOnly(getComputedStyle(items).transform)
+      direction = Math.sign(end.m42 - start.m42)
+      scaleUnchanged = [start, end].every(matrix => matrix.m11 === 1 && matrix.m22 === 1)
+      slide.currentTime = previousTime
+      slide.play()
+    }
+    return {
+      properties: animations.map(animation => animation.transitionProperty),
+      direction,
+      scaleUnchanged,
+    }
   })
   const menu = page.locator('#locale-menu')
 
-  expect(await transitions()).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  const opening = await transitions()
+  expect(opening.properties).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  expect(opening.direction).toBe(1)
+  expect(opening.scaleUnchanged).toBe(true)
   await settled(page)
-  expect(await transitions()).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  const closing = await transitions()
+  expect(closing.properties).toEqual(expect.arrayContaining(['opacity', 'transform']))
+  expect(closing.direction).toBe(-1)
+  expect(closing.scaleUnchanged).toBe(true)
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(menu).toHaveCSS('pointer-events', 'none')
+  await expect(menu).toBeHidden()
+
+  // Reversing the transition must not leave a stuck or duplicate popover.
+  await trigger.evaluate((button: HTMLButtonElement) => {
+    button.click()
+    button.click()
+    button.click()
+  })
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(menu).toBeVisible()
+  await expect(menu).toHaveCSS('pointer-events', 'auto')
+  await trigger.press('Escape')
   await expect(menu).toBeHidden()
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(await transitions()).toEqual([])
+  expect((await transitions()).properties).toEqual([])
   await expect(menu).toBeVisible()
-  expect(await transitions()).toEqual([])
+  expect((await transitions()).properties).toEqual([])
   await expect(menu).toBeHidden()
 })
 

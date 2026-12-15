@@ -90,6 +90,9 @@
   --shadow-aura: 0 1.5rem 3rem -1rem #000000cc, 0 0 2.25rem -0.375rem #70bfff4d;
   --shadow-control: 0 0 0.5rem #00cfff86;
   --control-rim-width: 1.5px;
+  /* Reserve the full blur footprint of the shared 8px HUD drop shadow. */
+  --dropdown-glow-gutter: var(--space-4);
+  --dropdown-item-width: 8.375rem;
 
   /* Shape language: chamfered (cut) corners, top-left and bottom-right */
   --cut-xs: 0.375rem;

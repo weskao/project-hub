@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // One action control: a link when it has an href, a button otherwise.
-const props = defineProps<{ href?: string; variant?: 'plate' | 'ice' | 'link' | 'tab' | 'toggle' }>()
+const props = defineProps<{ href?: string; variant?: 'plate' | 'ice' | 'link' | 'tab' | 'toggle' | 'dropdown' }>()
 const classes = {
   plate: 'hud-button',
   ice: 'hud-button hud-button--ice',
   link: 'hud-link',
   tab: 'hud-tab',
   toggle: 'hud-toggle',
+  dropdown: 'hud-dropdown-item',
 }
 </script>
 

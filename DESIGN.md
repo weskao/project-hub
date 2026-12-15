@@ -78,8 +78,15 @@ stay at or under 10% opacity so those numbers hold.
 - **Selected tab.** Brighter plate, cyan rim, two cyan corner brackets on the uncut corners, a
   soft inner glow from below, and the warm underline.
 - **The kit** is in `src/styles/hud.css`: `.hud-plate`, `.hud-button`, `.hud-tab`, `.hud-toggle`,
-  `.hud-link`, `.hud-press`. A plate is tuned with `--cut`, `--plate-fill`, `--plate-image` and
+  `.hud-link`, `.hud-press`, `.hud-dropdown-menu`, `.hud-dropdown-item`. A plate is tuned with `--cut`, `--plate-fill`, `--plate-image` and
   `--plate-edge`. New controls reuse these classes; they do not draw their own corners.
+- **Dropdowns.** Each option is a shared HUD button with the trigger's slanted geometry, metallic
+  gradient, edge light and press/hover feedback. The selected option uses the cyan rim and glow
+  plus a checkmark. The menu container is transparent and frameless; only the individual HUD
+  buttons draw their own rims and contour-following glow. The reveal scrollport reserves the
+  shared glow gutter so the settled shadow is not visibly cut off by a rectangular clip. A fixed clipping viewport reveals the full-size items by sliding
+  them downward from the top on opening and retracting them upward on closing, without scaling
+  or shifting the trigger. Use the shared state/press durations and honor reduced motion.
 - **Icons** are optional raster files named in the config. A missing icon leaves text only.
   Small glyphs (search, outbound arrow) are drawn in CSS or text. No SVG assets, no icon package.
 
@@ -128,4 +135,4 @@ Personality: **Premium** — slow, controlled, no overshoot.
 ## Focus
 
 Keyboard focus adds a short line inside links and buttons. The search field lights up its rim,
-and a focused language option changes its fill. Forced-colors mode uses system focus colors.
+and a focused dropdown option uses the same clipped inner focus line as a tab, not a rectangular outline. Forced-colors mode uses system focus colors.
