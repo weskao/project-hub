@@ -1,3 +1,17 @@
+## [0.6.0] - 2026-12-15
+
+### 🚀 Features
+
+- **release:** Refresh catalog versions before tagging
+
+### 🎨 Styling
+
+- **ui:** Refine the language dropdown
+
+### ⚙️ Miscellaneous Tasks
+
+- Ignore local environment files
+- **make:** Bootstrap vite in dev target
 ## [0.5.1] - 2026-12-14
 
 ### 🐛 Bug Fixes
