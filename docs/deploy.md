@@ -29,8 +29,12 @@ against the verified build.
 
 1. **Start:** merge `develop` into `main` (`--no-ff`, in a checkout that holds `main`), run the
    unit tests on the result, and push `main`.
-2. Run `$release <version>` from a clean checkout of `main`. The release pushes a
-   `v<version>` tag and creates the GitHub Release.
+2. Run `$release <version>` from a clean checkout of `main` with `gh` authenticated to
+   read the GitHub Releases for all projects in the catalog. The project release script
+   refreshes the version badges from those releases. If the versions change, it runs
+   `make verify` and commits the updated catalog before the shared release script pushes
+   `main` and the `v<version>` tag and creates the GitHub Release. A failed lookup or
+   verification stops the release before tagging.
 3. Follow the Pages run for that tag in Actions. For a manual deployment of `main`, run
    `gh workflow run deploy-pages.yml --ref main -f platform=github-pages`.
 4. **Finish:** once published, merge `main` into `develop` and push `develop`, so the release
