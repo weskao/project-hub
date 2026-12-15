@@ -6,6 +6,7 @@ help: ## List the available targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
 
 dev: ## Start the Vite dev server (default target)
+	@[ -x node_modules/.bin/vite ] || npm ci --include=dev
 	npm run dev
 
 phone: ## Start the dev server on the LAN for testing on a phone
