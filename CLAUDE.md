@@ -14,7 +14,7 @@ Other. Pure rules live in `src/catalog.ts`.
 
 - Add, edit, hide or re-categorise a project or tab → skill `hub-add-project`.
 - Change or switch off music and sound effects → skill `hub-audio`.
-- Publish → skill `hub-deploy`. `$release` on `main` publishes to GitHub Pages by default.
+- Publish → skill `hub-deploy`.
 
 ## Assets
 

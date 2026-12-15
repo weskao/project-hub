@@ -7,6 +7,8 @@ on:
         required: true
       page_url:
         type: string
+      vercel_url:
+        type: string
     secrets:
       TELEGRAM_BOT_TOKEN:
         required: false
@@ -24,6 +26,7 @@ jobs:
         env:
           RESULT: ${{ inputs.result }}
           PAGE_URL: ${{ inputs.page_url }}
+          VERCEL_URL: ${{ inputs.vercel_url }}
           GH_TOKEN: ${{ inputs.result == 'success' && github.token || '' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -56,6 +59,9 @@ jobs:
               "$GITHUB_WORKFLOW" "$RESULT" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$run_url"
             if [[ -n "$PAGE_URL" ]]; then
               message+=$'\n'"$PAGE_URL"
+            fi
+            if [[ -n "$VERCEL_URL" ]]; then
+              message+=$'\n'"$VERCEL_URL"
             fi
             send sendMessage --data-urlencode "text=$message" \
               --data-urlencode 'link_preview_options={"is_disabled":true}'
@@ -101,7 +107,12 @@ jobs:
             message+=$'\n'"- [GitHub Release]($release_url)"
           fi
           message+=$'\n'"- [CI / 發佈紀錄]($run_url)"
-          message+=$'\n'"- [線上網站]($PAGE_URL)"
+          if [[ -n "$PAGE_URL" ]]; then
+            message+=$'\n'"- [GitHub Pages]($PAGE_URL)"
+          fi
+          if [[ -n "$VERCEL_URL" ]]; then
+            message+=$'\n'"- [Vercel]($VERCEL_URL)"
+          fi
 
           # shortcut: split at paragraph boundaries, split within a block if individual blocks exceed Telegram limits.
           printf '%s' "$message" | jq -Rc --slurp --arg title "$title" '

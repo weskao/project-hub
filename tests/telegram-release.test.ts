@@ -11,7 +11,12 @@ const release = {
   body: '本版簡介。\n\n## 變更內容\n\n- 更新 & 修正\n- English notes\n\n[v1.1.0...v1.2.0](https://github.com/example/hub/compare/v1.1.0...v1.2.0)',
 }
 
-function runNotification(result: string, refType = 'tag', releaseJson = JSON.stringify(release)) {
+function runNotification(
+  result: string,
+  refType = 'tag',
+  releaseJson = JSON.stringify(release),
+  sites: { pages?: string; vercel?: string } = result === 'success' ? { pages: 'https://hub.example/' } : {},
+) {
   const run = spawnSync('bash', ['-c', `
     gh() {
       [[ -n "$RELEASE_JSON" ]] || return 1
@@ -28,7 +33,8 @@ function runNotification(result: string, refType = 'tag', releaseJson = JSON.str
     env: {
       ...process.env,
       RESULT: result,
-      PAGE_URL: result === 'success' ? 'https://hub.example/' : '',
+      PAGE_URL: sites.pages ?? '',
+      VERCEL_URL: sites.vercel ?? '',
       GITHUB_WORKFLOW: 'Publish Project Hub',
       GITHUB_REF_TYPE: refType,
       GITHUB_REF_NAME: refType === 'tag' ? 'v1.2.0' : 'main',
@@ -56,15 +62,35 @@ test('a verified release sends the published notes and links in a rich message',
   assert.match(markdown, /更新公告[\s\S]+- 更新 & 修正\n- English notes[\s\S]+Release 簡介\n\n本版簡介。[\s\S]+驗證結果/)
   assert.ok(markdown.includes(`[GitHub Release](${release.url})`))
   assert.match(markdown, /\[CI[^\]]*\]\(https:\/\/github\.com\/example\/hub\/actions\/runs\/123\)/)
-  assert.match(markdown, /\[線上網站\]\(https:\/\/hub\.example\/\)/)
+  assert.match(markdown, /\[GitHub Pages\]\(https:\/\/hub\.example\/\)/)
   assert.equal(run.stdout.trim(), 'message_id: 42')
+})
+
+test('a dual-host release announces both verified sites in one message', () => {
+  const vercelUrl = 'https://hub.vercel.app/'
+  const run = runNotification('success', 'tag', JSON.stringify(release), {
+    pages: 'https://hub.example/', vercel: vercelUrl,
+  })
+  const payload = run.stderr.match(/^rich_message=(.+)$/m)
+  assert.ok(payload)
+  const { markdown } = JSON.parse(payload[1])
+  assert.ok(markdown.includes('[GitHub Pages](https://hub.example/)'))
+  assert.ok(markdown.includes(`[Vercel](${vercelUrl})`))
+  assert.equal(run.stdout.trim(), 'message_id: 42')
+})
+
+test('a manual Vercel deployment announces only Vercel', () => {
+  const run = runNotification('success', 'branch', '', { vercel: 'https://hub.vercel.app/' })
+  assert.match(run.stderr, /\[Vercel\]\(https:\/\/hub\.vercel\.app\/\)/)
+  assert.doesNotMatch(run.stderr, /\[GitHub Pages\]/)
 })
 
 test('manual deployments and missing GitHub Releases still report verified deployment', () => {
   for (const refType of ['branch', 'tag']) {
     const run = runNotification('success', refType, '')
     assert.match(run.stderr, /\/sendRichMessage"/)
-    assert.match(run.stderr, /線上網站/)
+    assert.match(run.stderr, /GitHub Pages/)
+    assert.doesNotMatch(run.stderr, /\[Vercel\]/)
     assert.doesNotMatch(run.stderr, /\[GitHub Release\]/)
   }
 })
@@ -90,4 +116,10 @@ test('failure and CI test notifications keep the plain-text transport', () => {
     assert.match(run.stderr, new RegExp(`text=Publish Project Hub · ${result}`))
     assert.equal(run.stdout.trim(), 'message_id: 42')
   }
+})
+
+test('a partial release failure includes the verified site in its plain-text alert', () => {
+  const run = runNotification('failure', 'tag', '', { vercel: 'https://hub.vercel.app/' })
+  assert.match(run.stderr, /\/sendMessage"/)
+  assert.match(run.stderr, /text=Publish Project Hub · failure[\s\S]+https:\/\/hub\.vercel\.app\//)
 })

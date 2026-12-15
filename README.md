@@ -106,7 +106,7 @@ make verify
 
 ## CI 與部署
 
-GitHub Actions 會在 `main`、`develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。從 `main` 執行 `$release` 會透過版本標籤發布到 GitHub Pages。手動執行發布工作流程時也可選 Vercel（正式站：[project-hub-wes.vercel.app](https://project-hub-wes.vercel.app)）。CI 失敗與部署結果會透過 Telegram 通知。設定與回滾步驟見 [部署指南](docs/deploy.md)。
+GitHub Actions 會在 `main`、`develop`、`feature/**` 的推送和 pull request 上執行單元測試、建置與瀏覽器測試。從 `main` 執行 `$release` 會透過版本標籤發布到 GitHub Pages 和 Vercel。手動執行發布工作流程時可選擇其中一個平台。CI 失敗與部署結果會透過 Telegram 通知。設定與回滾步驟見 [部署指南](docs/deploy.md)。
 
 ## 授權與素材
 

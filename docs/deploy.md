@@ -1,10 +1,10 @@
 # Deployment
 
-The `$release` flow publishes version tags to GitHub Pages by default. A maintainer can deploy
-`main` manually to GitHub Pages or Vercel through the same GitHub Actions workflow.
+The `$release` flow publishes version tags to GitHub Pages and Vercel. A maintainer can deploy
+`main` manually to either host through the same GitHub Actions workflow.
 
-The build is static (`dist/`) with Vite `base: './'`, so the same build works at a domain root
-(Vercel) and under a sub-path (GitHub Pages).
+The build is static (`dist/`) with Vite `base: './'`, which works at Vercel's domain root
+and under the GitHub Pages subpath.
 
 The build uses the GitHub Pages site URL or Vercel's production domain to generate absolute
 URLs for the social card. On another host, set `SITE_URL` to the full public URL, including
@@ -19,13 +19,12 @@ make check-links   # every external link in src/config/ answers
 
 Both must pass on the commit you are about to publish.
 
-## GitHub Pages (default)
+## Release to both hosts
 
-The public site is [Project Hub](https://weskao.github.io/project-hub/). The `github-pages`
-environment allows the `main` branch and `v*` tags. A tag must point to a commit in `main`.
-The workflow runs unit tests, builds with the Pages URL, runs Chromium tests, and checks
-external links before deploying `dist/`. It then compares the live HTML and entry script
-against the verified build.
+The `github-pages` environment allows the `main` branch and `v*` tags. A tag must point to a
+commit in `main`. Both hosts run unit tests, build with their own production URL, run Chromium
+tests, and check external links before deploying. Each host's live HTML and entry script must
+match its verified build.
 
 1. **Start:** merge `develop` into `main` (`--no-ff`, in a checkout that holds `main`), run the
    unit tests on the result, and push `main`.
@@ -35,13 +34,20 @@ against the verified build.
    `make verify` and commits the updated catalog before the shared release script pushes
    `main` and the `v<version>` tag and creates the GitHub Release. A failed lookup or
    verification stops the release before tagging.
-3. Follow the Pages run for that tag in Actions. For a manual deployment of `main`, run
-   `gh workflow run deploy-pages.yml --ref main -f platform=github-pages`.
+3. Follow the **Publish Project Hub** run for that tag in Actions. Confirm public verification
+   passed for [GitHub Pages](https://weskao.github.io/project-hub/) and
+   [Vercel](https://project-hub-wes.vercel.app/).
 4. **Finish:** once published, merge `main` into `develop` and push `develop`, so the release
    and changelog commits are not left only on `main`.
 
-Roll back: revert the bad commit on the deployed branch and run the workflow again. Take the
-site down: Settings → Pages → Unpublish, or `gh api -X DELETE 'repos/{owner}/{repo}/pages'`.
+## GitHub Pages manual deployment
+
+```bash
+gh workflow run deploy-pages.yml --ref main -f platform=github-pages
+```
+
+To roll back GitHub Pages, revert the bad commit on `main` and run the workflow again. To take
+it down, use Settings → Pages → Unpublish or `gh api -X DELETE 'repos/{owner}/{repo}/pages'`.
 
 ## GitHub Release notes
 
@@ -79,9 +85,9 @@ Rollback in the Vercel dashboard to restore a previous deployment.
 Project Hub CI reports failures from branch pushes, manual runs, and same-repository pull
 requests. The publishing workflow reports both deployment failures and verified deployments.
 
-Verified deployments use Telegram Rich Messages. For a release tag, the notification includes
-the published GitHub Release notes and intro when available, followed by links to the release,
-the workflow run, and the live site. Long announcements are sent in numbered messages.
+Verified deployments use Telegram Rich Messages. Once both sites pass public verification,
+the release notification includes the GitHub Release notes and intro when available, the
+workflow run, and both live sites. Long announcements are sent in numbered messages.
 
 In a terminal, set the bot token and the destination chat ID as Actions secrets. Each command
 prompts for its value.
