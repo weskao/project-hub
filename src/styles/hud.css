@@ -160,8 +160,7 @@
 /* A dropdown is the same control family as its trigger, not a flat text list.
    Keep popover placement in the consumer; material, motion and interaction live here. */
 .hud-dropdown-menu {
-  --cut: var(--cut-sm);
-  --plate-fill: var(--menu-surface);
+  /* Layout only: each item owns its chamfered face, rim and glow. */
   --dropdown-offset: calc(-1 * var(--space-2));
   --closed-transform: translateY(var(--dropdown-offset)) scale(var(--press-scale));
   --menu-duration: var(--dur-press);
@@ -170,11 +169,11 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   margin: 0;
-  padding: var(--space-1);
-  border: var(--edge-width) solid transparent;
+  padding: calc(var(--space-1) + var(--edge-width));
+  border: 0;
   background: transparent;
   color: var(--text);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   opacity: 0;
   transform: var(--closed-transform);
   pointer-events: none;
@@ -234,12 +233,6 @@
   border-radius: var(--cut-xs);
 }
 @media (forced-colors: active) {
-  .hud-dropdown-menu {
-    --plate-fill: Canvas;
-    --plate-edge: CanvasText;
-    --edge-sheen: none;
-  }
-  .hud-dropdown-menu::before, .hud-dropdown-menu::after { forced-color-adjust: none; }
   .hud-dropdown-item__content { border: var(--edge-width) solid ButtonText; }
   .hud-dropdown-item[aria-pressed="true"] .hud-dropdown-item__content {
     forced-color-adjust: none;

@@ -82,8 +82,9 @@ stay at or under 10% opacity so those numbers hold.
   `--plate-edge`. New controls reuse these classes; they do not draw their own corners.
 - **Dropdowns.** Each option is a shared HUD button with the trigger's slanted geometry, metallic
   gradient, edge light and press/hover feedback. The selected option uses the cyan rim and glow
-  plus a checkmark. The quieter menu plate opens and closes from its anchored edge using the
-  shared state/press durations, with no motion when reduced motion is requested.
+  plus a checkmark. The menu container is transparent and frameless; only the individual HUD
+  buttons draw their own rims. The menu opens and closes from its anchored edge using the shared
+  state/press durations, with no motion when reduced motion is requested.
 - **Icons** are optional raster files named in the config. A missing icon leaves text only.
   Small glyphs (search, outbound arrow) are drawn in CSS or text. No SVG assets, no icon package.
 

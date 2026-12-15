@@ -31,7 +31,7 @@ function selectLanguage(code: Locale) {
     <div
       id="locale-menu"
       ref="menu"
-      class="hud-plate hud-dropdown-menu locale__menu"
+      class="hud-dropdown-menu locale__menu"
       popover="auto"
       role="group"
       :aria-label="$t('a11y.language')"

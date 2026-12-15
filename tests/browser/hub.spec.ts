@@ -348,6 +348,11 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await language.click()
   await settled(page)
   const languageMenu = page.getByRole('group', { name: '語言' })
+  await expect(languageMenu).not.toHaveClass(/\bhud-plate\b/)
+  await expect(languageMenu).toHaveCSS('border-top-width', '0px')
+  await expect(languageMenu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(languageMenu).toHaveCSS('box-shadow', 'none')
+  expect(await languageMenu.evaluate(el => ['::before', '::after'].map(pseudo => getComputedStyle(el, pseudo).content))).toEqual(['none', 'none'])
   const menu = (await languageMenu.boundingBox())!
   const [triggerBox, englishBox, chineseBox] = await Promise.all([
     language.boundingBox(), english.boundingBox(), chinese.boundingBox(),
