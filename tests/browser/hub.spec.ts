@@ -339,8 +339,10 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   expect(selectedFace).not.toBe(idleFace)
   expect(selectedFace).not.toBe('none')
   expect(selectedRim).not.toBe(await rim(english))
-  await expect(englishRow).toHaveCSS('outline-style', 'solid')
+  await expect(englishRow).toHaveCSS('outline-style', 'none')
   await expect(chineseRow).toHaveCSS('outline-style', 'none')
+  await expect(english.locator('.hud-control__light')).not.toHaveCSS('background-image', 'none')
+  await expect(chinese.locator('.hud-control__light')).toHaveCSS('background-image', 'none')
   await page.keyboard.press('Escape')
   await expect(language).toBeFocused()
   await expect(english).toBeHidden()
@@ -357,14 +359,31 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   const [triggerBox, englishBox, chineseBox] = await Promise.all([
     language.boundingBox(), english.boundingBox(), chinese.boundingBox(),
   ])
-  expect(menu.width).toBe(144)
+  const gutter = await languageMenu.locator('.hud-dropdown-menu__items').evaluate(el => parseFloat(getComputedStyle(el).paddingLeft))
+  expect(gutter).toBeGreaterThanOrEqual(16)
+  expect(menu.width).toBe(134 + 2 * gutter)
+  // Compare the real selected tab and option: one contour and one shadow owner.
+  const selectedTab = page.locator('.hud-tab[aria-pressed="true"]')
+  const tabFilter = await selectedTab.evaluate(el => getComputedStyle(el).filter)
+  expect(tabFilter).toContain('drop-shadow')
+  await expect(chinese).toHaveCSS('filter', tabFilter)
+  await expect(languageMenu).toHaveCSS('filter', 'none')
+  const clip = (control: Locator) => control.evaluate(el => getComputedStyle(el, '::before').clipPath)
+  expect(await clip(chinese)).toContain('polygon(')
+  expect(await clip(english)).toBe(await clip(chinese))
   for (const [row, buttonBox] of [[englishRow, englishBox!], [chineseRow, chineseBox!]] as const) {
     await expect(row).toBeVisible()
     await expect(row).toHaveCSS('font-size', '15px')
     expect(buttonBox.height).toBe(44)
     expect(await row.boundingBox()).toEqual(buttonBox)
   }
-  expect(menu.height).toBe(102)
+  expect(menu.height).toBe(92 + 2 * gutter)
+  for (const item of [chineseBox!, englishBox!]) {
+    expect(item.x - menu.x).toBeGreaterThanOrEqual(gutter - 0.5)
+    expect(menu.x + menu.width - item.x - item.width).toBeGreaterThanOrEqual(gutter - 0.5)
+  }
+  expect(chineseBox!.y - menu.y).toBeGreaterThanOrEqual(gutter - 0.5)
+  expect(menu.y + menu.height - englishBox!.y - englishBox!.height).toBeGreaterThanOrEqual(gutter - 0.5)
   expect(await face(chinese)).toBe(selectedFace)
   expect(await face(english)).toBe(idleFace)
   for (const item of [chinese, english]) {

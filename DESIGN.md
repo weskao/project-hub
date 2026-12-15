@@ -83,7 +83,8 @@ stay at or under 10% opacity so those numbers hold.
 - **Dropdowns.** Each option is a shared HUD button with the trigger's slanted geometry, metallic
   gradient, edge light and press/hover feedback. The selected option uses the cyan rim and glow
   plus a checkmark. The menu container is transparent and frameless; only the individual HUD
-  buttons draw their own rims. A fixed clipping viewport reveals the full-size items by sliding
+  buttons draw their own rims and contour-following glow. The reveal scrollport reserves the
+  shared glow gutter so the settled shadow is not visibly cut off by a rectangular clip. A fixed clipping viewport reveals the full-size items by sliding
   them downward from the top on opening and retracting them upward on closing, without scaling
   or shifting the trigger. Use the shared state/press durations and honor reduced motion.
 - **Icons** are optional raster files named in the config. A missing icon leaves text only.
@@ -134,4 +135,4 @@ Personality: **Premium** — slow, controlled, no overshoot.
 ## Focus
 
 Keyboard focus adds a short line inside links and buttons. The search field lights up its rim,
-and a focused dropdown option draws a visible inner focus outline. Forced-colors mode uses system focus colors.
+and a focused dropdown option uses the same clipped inner focus line as a tab, not a rectangular outline. Forced-colors mode uses system focus colors.

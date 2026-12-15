@@ -102,7 +102,7 @@ function selectLanguage(code: Locale) {
   inset: auto;
   inset-block-start: calc(var(--header-height) + var(--safe-top) + var(--space-2));
   inset-inline-end: max(var(--gutter), calc((100vw - var(--shell-max)) / 2));
-  inline-size: 9rem;
+  inline-size: calc(var(--dropdown-item-width) + 2 * var(--dropdown-glow-gutter));
   max-inline-size: calc(100vw - 2 * var(--gutter) - var(--safe-left) - var(--safe-right));
   max-block-size: 50dvh;
 }

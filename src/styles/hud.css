@@ -193,7 +193,8 @@
   max-block-size: inherit;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: calc(var(--space-1) + var(--edge-width));
+  /* The clip viewport is for reveal motion, not for cutting the settled HUD glow. */
+  padding: var(--dropdown-glow-gutter);
   transform: translateY(-100%);
   transition: transform var(--menu-duration) var(--ease-out);
 }
@@ -236,13 +237,7 @@
   color: var(--accent);
 }
 .hud-dropdown-item[aria-pressed="true"] .hud-dropdown-item__mark { visibility: visible; }
-.hud-dropdown-item:focus-visible { outline: none; }
-.hud-dropdown-item:focus-visible > .hud-control__light { background: none; }
-.hud-dropdown-item:focus-visible .hud-dropdown-item__content {
-  outline: var(--focus-width) solid var(--focus);
-  outline-offset: calc(-1 * var(--focus-width));
-  border-radius: var(--cut-xs);
-}
+/* Keyboard focus uses the same clipped inner light as every HUD tab (base.css). */
 @media (forced-colors: active) {
   .hud-dropdown-item__content { border: var(--edge-width) solid ButtonText; }
   .hud-dropdown-item[aria-pressed="true"] .hud-dropdown-item__content {
@@ -254,7 +249,7 @@
     forced-color-adjust: none;
     color: SelectedItemText;
   }
-  .hud-dropdown-item:focus-visible .hud-dropdown-item__content { outline-color: Highlight; }
+  .hud-dropdown-item:focus-visible { outline-color: Highlight; }
 }
 
 .hud-link {
