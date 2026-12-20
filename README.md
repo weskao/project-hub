@@ -68,7 +68,7 @@ Ice Blue 介面以深海軍藍為底，用冰藍描邊、切角和半透明面�
 
 ### 響應式封面規則 / Responsive artwork
 
-- 個人檔案、儀表板等以原圖為準的精簡卡片，使用共用 `ProjectArtwork` 保持原比例與完整內容；圖片比例與畫框不符時，以接近原圖邊緣的共用底色 `--art-matte` 填滿整個畫框，不拉伸、裁掉內容或另外生成圖片。
+- 個人檔案、儀表板等精簡卡片使用共用 `ProjectArtwork`，保留前景原圖的比例與完整內容。同一張響應式 WebP 會以柔焦底圖延伸至畫框四邊，載入前或載入失敗時使用 `--art-matte` 底色。
 - Use the same artwork rule on desktop, tablet, phones and foldables in either orientation. Keep the existing responsive WebP variants and check both horizontal and vertical padding when adding an asset. Immersive game covers may still use `cover` with their device-specific framing.
 
 ## 本機開發

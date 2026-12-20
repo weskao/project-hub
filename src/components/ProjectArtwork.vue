@@ -9,10 +9,23 @@ import type { ProjectImages } from '../config/projects.ts'
 const props = defineProps<{ images: ProjectImages; layout: CardLayout; alt?: string; eager?: boolean; decorative?: boolean }>()
 const picture = computed(() => pictureSources(props.images, props.layout))
 const failed = ref(false)
+const backdrop = ref<string>()
+
+function updateBackdrop(event: Event) {
+  if (props.layout !== 'compact' || props.decorative) return
+  const image = event.currentTarget as HTMLImageElement
+  backdrop.value = `url(${JSON.stringify(image.currentSrc)})`
+}
 </script>
 
 <template>
   <div v-if="!(failed && decorative)" class="artwork">
+    <div
+      v-if="backdrop && !failed"
+      class="artwork__backdrop"
+      :style="{ backgroundImage: backdrop }"
+      aria-hidden="true"
+    />
     <picture v-if="!failed">
       <source
         v-for="source in picture.sources"
@@ -32,6 +45,7 @@ const failed = ref(false)
         :alt="decorative ? '' : alt"
         :width="picture.fallback.width"
         :height="picture.fallback.height"
+        @load="updateBackdrop"
         @error="failed = true"
       >
     </picture>
@@ -53,6 +67,15 @@ const failed = ref(false)
   inset: 0;
   background: var(--art-sheen);
   pointer-events: none;
+}
+.artwork__backdrop {
+  position: absolute;
+  /* Extend past the frame so the blur stays opaque at the visible edges. */
+  inset: -36px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(18px);
+  opacity: 0.72;
 }
 img, .artwork__fallback {
   position: absolute;
