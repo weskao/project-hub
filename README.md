@@ -42,18 +42,18 @@ Project Hub 是單頁作品入口，將瀏覽器遊戲、個人網站和其他�
 ### 繁體中文
 
 <p align="center">
-  <a href="docs/screenshots/desktop.webp?v=2"><img src="docs/screenshots/desktop.webp?v=2" alt="繁體中文桌面版，橫向並排顯示遊戲卡片" width="72%"></a>
-  <a href="docs/screenshots/mobile.webp?v=2"><img src="docs/screenshots/mobile.webp?v=2" alt="繁體中文手機版，搜尋 Eclipse 後顯示新版 Eclipse Survivors 直式封面" width="22%"></a>
+  <a href="docs/screenshots/desktop.webp?v=3"><img src="docs/screenshots/desktop.webp?v=3" alt="繁體中文桌面版，顯示遊戲、個人檔案和選舉觀測站" width="72%"></a>
+  <a href="docs/screenshots/mobile.webp?v=3"><img src="docs/screenshots/mobile.webp?v=3" alt="繁體中文手機版，搜尋選舉後顯示選舉觀測站的地圖與統計圖" width="22%"></a>
 </p>
 
 ### English
 
 <p align="center">
-  <a href="docs/screenshots/desktop-en.webp?v=2"><img src="docs/screenshots/desktop-en.webp?v=2" alt="English desktop overview with Games, Profile, and Other sections" width="72%"></a>
-  <a href="docs/screenshots/mobile-en.webp?v=2"><img src="docs/screenshots/mobile-en.webp?v=2" alt="English mobile view filtered to Eclipse Survivors, showing its new portrait cover" width="22%"></a>
+  <a href="docs/screenshots/desktop-en.webp?v=3"><img src="docs/screenshots/desktop-en.webp?v=3" alt="English desktop overview with Games, Profile, and Other sections" width="72%"></a>
+  <a href="docs/screenshots/mobile-en.webp?v=3"><img src="docs/screenshots/mobile-en.webp?v=3" alt="English mobile search results showing the Wes Kao profile portrait" width="22%"></a>
 </p>
 
-截圖由 Playwright Chromium 擷取本機的正式建置預覽。桌面圖呈現 1440px 寬的完整頁面，手機圖呈現 390px 寬的 Eclipse 搜尋結果與直式封面。點擊圖片可查看原尺寸。
+截圖由 Playwright Chromium 擷取本機的正式建置預覽。桌面圖呈現 1440px 寬的完整頁面，390px 寬的手機圖分別展示選舉觀測站與個人檔案的搜尋結果。點擊圖片可查看原尺寸。
 
 ## 功能
 
@@ -68,8 +68,8 @@ Ice Blue 介面以深海軍藍為底，用冰藍描邊、切角和半透明面�
 
 ### 響應式封面規則 / Responsive artwork
 
-- 個人檔案、儀表板等精簡卡片使用共用 `ProjectArtwork`，保留前景原圖的比例與完整內容。同一張響應式 WebP 會以柔焦底圖延伸至畫框四邊，載入前或載入失敗時使用 `--art-matte` 底色。
-- Use the same artwork rule on desktop, tablet, phones and foldables in either orientation. Keep the existing responsive WebP variants and check both horizontal and vertical padding when adding an asset. Immersive game covers may still use `cover` with their device-specific framing.
+- 精簡卡片以網格漸層鋪滿整個圖框。`projects.ts` 的 `framing` 決定構圖，`portrait` 讓人像光圈融入背景，`screen` 依原始儀表板比例裁掉素材內的留邊。手機版選舉卡與平板共用橫向截圖，同時呈現地圖與統計圖。
+- Compact cards use a full-bleed gradient. Set `framing` to `portrait` for a centered portrait or `screen` for the wide dashboard. Check the actual image edges in both the catalog and filtered views on desktop, tablet, phones and foldables.
 
 ## 本機開發
 

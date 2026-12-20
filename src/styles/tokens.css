@@ -69,7 +69,14 @@
   --menu-surface: #0a1c2a;
   --card-image: linear-gradient(155deg, #1d2f45f0 0%, #121f30f5 48%, #0b1521fa 100%);
   --art-bg: linear-gradient(135deg, #16293f, #0b1524);
-  --art-matte: #0b121e; /* Shared dark edge of compact portraits and screenshots. */
+  --art-grid:
+    linear-gradient(#b1deff0a 1px, transparent 1px) center / 1.5rem 1.5rem,
+    linear-gradient(90deg, #b1deff0a 1px, transparent 1px) center / 1.5rem 1.5rem;
+  --art-studio: linear-gradient(135deg, #21456c, #101d38 55%, #090e1e);
+  --portrait-light: radial-gradient(ellipse at 58% 40%, #636ad6, transparent 68%);
+  --screen-light: radial-gradient(ellipse at 58% 32%, #168d99, transparent 75%);
+  --portrait-fade: radial-gradient(circle, #000 36cqmin, transparent 53cqmin);
+  --screen-shadow: 0 0 0 1px #89c0dc, 0 0 0 4px #132739, 0 0 0 5px #94d6f877, 0 0.875rem 1.25rem #010913b3;
   --art-sheen: linear-gradient(150deg, #cceaff16, transparent 30%, transparent 75%, #001c363b);
   --art-hatch: repeating-linear-gradient(135deg, #9ed7ff0f 0 1px, transparent 1px 12px);
   --header-glass: #080e18b8;
@@ -144,7 +151,7 @@
 
   /* Card artwork frames */
   --art-ratio: 16 / 9;
-  --art-ratio-compact: 16 / 7;
+  --art-ratio-compact: 16 / 9;
   --art-width-compact: 42%;
 
   /* Safe areas (viewport-fit=cover) */
@@ -224,7 +231,6 @@
     --header-height: 3.75rem;
     --hero-pad: 1.375rem 0 1.1875rem;
     --art-ratio: 1.08 / 1;
-    --art-ratio-compact: 16 / 8;
     --card-pad: 0.9375rem 1.0625rem 1.125rem;
   }
 }

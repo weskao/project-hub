@@ -13,6 +13,7 @@ defineProps<{ project: Project; category: CategoryId; layout: CardLayout; eager?
     <span class="card__aura" aria-hidden="true" />
     <ProjectArtwork
       class="card__art"
+      :data-framing="project.framing"
       :images="project.images"
       :layout="layout"
       :alt="$t(`projects.${project.id}.imageAlt`)"
@@ -109,7 +110,7 @@ h3 {
 .card--compact {
   --art-ratio: var(--art-ratio-compact);
   --art-fit: contain;
-  --art-bg: var(--art-matte);
+  --art-bg: var(--art-grid), var(--art-studio);
 }
 .card--compact h3 { font-size: var(--text-title-compact); }
 

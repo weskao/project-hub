@@ -9,23 +9,10 @@ import type { ProjectImages } from '../config/projects.ts'
 const props = defineProps<{ images: ProjectImages; layout: CardLayout; alt?: string; eager?: boolean; decorative?: boolean }>()
 const picture = computed(() => pictureSources(props.images, props.layout))
 const failed = ref(false)
-const backdrop = ref<string>()
-
-function updateBackdrop(event: Event) {
-  if (props.layout !== 'compact' || props.decorative) return
-  const image = event.currentTarget as HTMLImageElement
-  backdrop.value = `url(${JSON.stringify(image.currentSrc)})`
-}
 </script>
 
 <template>
   <div v-if="!(failed && decorative)" class="artwork">
-    <div
-      v-if="backdrop && !failed"
-      class="artwork__backdrop"
-      :style="{ backgroundImage: backdrop }"
-      aria-hidden="true"
-    />
     <picture v-if="!failed">
       <source
         v-for="source in picture.sources"
@@ -45,7 +32,6 @@ function updateBackdrop(event: Event) {
         :alt="decorative ? '' : alt"
         :width="picture.fallback.width"
         :height="picture.fallback.height"
-        @load="updateBackdrop"
         @error="failed = true"
       >
     </picture>
@@ -68,15 +54,6 @@ function updateBackdrop(event: Event) {
   background: var(--art-sheen);
   pointer-events: none;
 }
-.artwork__backdrop {
-  position: absolute;
-  /* Extend past the frame so the blur stays opaque at the visible edges. */
-  inset: -36px;
-  background-position: center;
-  background-size: cover;
-  filter: blur(18px);
-  opacity: 0.72;
-}
 img, .artwork__fallback {
   position: absolute;
   inset: 0;
@@ -88,4 +65,32 @@ img {
   transition: transform var(--dur-art) var(--ease-out);
 }
 .artwork__fallback { background: var(--art-hatch); }
+
+/* Size the subject against the actual frame, including when a filtered card spans the row. */
+[data-framing] {
+  container-type: size;
+  --art-bg: var(--art-grid), var(--art-light), var(--art-studio);
+}
+[data-framing] img {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+}
+[data-framing="portrait"] { --art-light: var(--portrait-light); }
+[data-framing="portrait"] img {
+  width: 200cqmin;
+  max-width: none;
+  height: 150cqmin;
+  mask-image: var(--portrait-fade);
+}
+[data-framing="screen"] { --art-light: var(--screen-light); }
+[data-framing="screen"] img {
+  /* Match the original dashboard inside the padded WebP variants. */
+  width: min(84cqw, 116cqh);
+  height: auto;
+  aspect-ratio: 1440 / 948;
+  object-fit: cover;
+  rotate: -4deg;
+  border-radius: var(--cut-sm);
+  box-shadow: var(--screen-shadow);
+}
 </style>

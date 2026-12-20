@@ -24,6 +24,9 @@ Other. Pure rules live in `src/catalog.ts`.
 - Config paths are relative to the site root without a leading slash (`images/...`,
   `audio/...`); components prefix `import.meta.env.BASE_URL`. Never write `/images/...`.
 - Never regenerate or replace authentic photos or screenshots (profile photo, dashboards).
+- Fill compact artwork edge to edge. Check for padding baked into the WebP as well as CSS
+  gaps. Keep the subject clear at every breakpoint, including filtered single-card views.
+  Use a continuous background and avoid blurred duplicates behind hard rectangular edges.
 - Optional UI icons (`public/images/ui/*.webp`) must degrade to text when missing.
 
 ## UI rules
