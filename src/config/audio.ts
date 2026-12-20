@@ -1,9 +1,10 @@
 // Single place to change audio. Turn any `enabled` off and that sound/channel disappears;
 // a channel with nothing enabled is unavailable and its header button is not rendered.
 //
-// Crystal Drift: original 64 BPM loop with glass bells and a soft stereo pad.
-// The 45-second arrangement wraps note and echo tails across the seam.
-// Half a second of periodic padding on each side keeps AAC edges outside the loop.
+// Still Water: original 64-second ambient loop, rendered by scripts/render-music-loop.mjs.
+// Four slow chords crossfade over 8 s with a few soft high notes; nothing has a percussive
+// attack, so the loop has no accents. Half a second of periodic padding on each side keeps
+// AAC edges outside the loop.
 
 export type ToneType = 'sine' | 'triangle' | 'square' | 'sawtooth'
 
@@ -57,10 +58,10 @@ export const audioConfig: AudioConfig = {
     enabled: true,
     defaultOn: true,
     volume: 0.24,
-    fadeMs: 680,
-    src: 'audio/crystal-drift.m4a',
+    fadeMs: 1800,
+    src: 'audio/still-water.m4a',
     loopStart: 0.5,
-    loopEnd: 45.5,
+    loopEnd: 64.5,
     icon: 'images/ui/ui-music.webp',
   },
   sfx: {

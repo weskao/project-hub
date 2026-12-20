@@ -11,7 +11,14 @@ All audio settings are in `src/config/audio.ts`; files live in `public/audio/`.
    `src/config/audio.ts` to `false`. A disabled or unavailable channel hides its header toggle.
 2. **Change settings**: edit the values in `src/config/audio.ts`; read the types there for
    what each field means. Paths are relative without a leading slash (`audio/<file>`).
-3. **Replace the music loop**: encode a seamless, local loop and put it in `public/audio/`
+3. **Re-render the current loop**: `scripts/render-music-loop.mjs` synthesises the original
+   "Still Water" loop (no dependencies; arrangement and design notes at the top of the file):
+   ```bash
+   node scripts/render-music-loop.mjs /tmp/still-water.wav
+   ffmpeg -y -i /tmp/still-water.wav -c:a aac -b:a 80k -movflags +faststart public/audio/still-water.m4a
+   ```
+   A renamed file also avoids the one-day browser cache on `audio/*`.
+4. **Replace the music loop**: encode a seamless, local loop and put it in `public/audio/`
    (no remote URLs), e.g.
    ```bash
    ffmpeg -i loop.wav -c:a aac -b:a 128k -movflags +faststart public/audio/<file>.m4a
