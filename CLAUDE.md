@@ -24,10 +24,26 @@ Other. Pure rules live in `src/catalog.ts`.
 - Config paths are relative to the site root without a leading slash (`images/...`,
   `audio/...`); components prefix `import.meta.env.BASE_URL`. Never write `/images/...`.
 - Never regenerate or replace authentic photos or screenshots (profile photo, dashboards).
-- Fill compact artwork edge to edge. Check for padding baked into the WebP as well as CSS
-  gaps. Keep the subject clear at every breakpoint, including filtered single-card views.
-  Use a continuous background and avoid blurred duplicates behind hard rectangular edges.
 - Optional UI icons (`public/images/ui/*.webp`) must degrade to text when missing.
+
+### Project card artwork
+
+Apply these rules whenever adding, editing or re-categorising a project, and when changing
+its artwork or the shared card layout. Use `ProjectArtwork.vue` and shared design tokens.
+
+- Fill the frame to all four edges with the image or a continuous background. Check both
+  the source WebP and CSS for stray bars, seams or visible padding. Preserve proportions
+  and keep the main subject clear. Avoid stacking a hard-edged image over a blurred copy.
+- For immersive cards, compose each crop around the subject and any title. For compact
+  cards, use the shared full-frame gradient. Choose `framing` in `src/config/projects.ts`
+  to suit the asset. Use `portrait` for a centred portrait with feathered edges and
+  `screen` for a wide dashboard with a device rim. Check that the crop removes only
+  padding and keeps key content visible. Match the source to the rendered frame. A wide
+  mobile card can reuse the tablet WebP when that preserves more detail.
+- Inspect the rendered card in the full catalog and filtered to a single result on desktop,
+  tablet, phone and foldable layouts, including both orientations and 320px width. Check
+  the resting and hover states for clipping. When artwork changes, follow
+  `hub-refresh-project-media` for alt text, README screenshots and the share preview.
 
 ## UI rules
 

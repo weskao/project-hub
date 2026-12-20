@@ -9,10 +9,11 @@ All data is in `src/config/`; components never need editing for content changes.
 
 ## Project
 
-1. **Artwork** (new or changed): from the project's own authentic source image, make three WebP
-   variants matching the existing files in `public/images/ice-blue/`: desktop 1280×720 (16:9),
-   tablet 960×720 (4:3), mobile 768×960 (4:5). Keep visible identity (title text, characters);
-   never use SVG, hotlinks, or regenerated photos/screenshots.
+1. **Artwork**: apply [Project card artwork](../../../CLAUDE.md#project-card-artwork) when
+   adding, editing or re-categorising a project. Configure desktop, tablet and mobile WebP
+   sources in `public/images/ice-blue/` from the project's authentic artwork. For immersive
+   covers use desktop 1280×720 (16:9), tablet 960×720 (4:3) and mobile 768×960 (4:5).
+   For compact cards, choose sources and `framing` to fit the rendered card.
    ```bash
    cwebp -q 82 -resize 1280 720 src.png -o public/images/ice-blue/<id>-desktop.webp
    ```
