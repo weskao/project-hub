@@ -1,12 +1,13 @@
-// Renders the "Still Water" background music loop, an original calm ambient piece, to a 16-bit WAV.
+// Renders the "Morning Rain" background music loop, an original calm piano piece, to a 16-bit WAV.
 // No samples or third-party material: every sound is synthesised here.
 //
-//   node scripts/render-music-loop.mjs /tmp/still-water.wav
-//   ffmpeg -y -i /tmp/still-water.wav -c:a aac -b:a 80k -movflags +faststart public/audio/still-water.m4a
+//   node scripts/render-music-loop.mjs /tmp/morning-rain.wav
+//   ffmpeg -y -i /tmp/morning-rain.wav -c:a aac -b:a 80k -movflags +faststart public/audio/morning-rain.m4a
 //
-// Design: four slow chords (Dmaj9, Bm11, Gmaj9, A6sus2) of 16 s each that crossfade over 8 s,
-// a handful of soft high notes with 2 s attacks, and a faint low "air" swell. Nothing has a
-// percussive attack, so there are no accents; level changes are slower than one breath.
+// Style: the vocal-free "healing piano" of popular relaxation and meditation channels: a soft felt
+// piano at 60 BPM in C major, a sparse pentatonic melody over slow rolled arpeggios, a quiet warm
+// pad underneath and a faint steady rain bed, all in a long reverb with no percussion.
+// Harmony: Fmaj7 - G6 - Em7 - Am7 (IV-V-iii-vi), 8 s per chord, played twice with a varied melody.
 // Every event is written modulo the loop length and the reverb runs to steady state, so the
 // loop is exactly periodic. The file holds 0.5 s of that periodic signal on each side of the
 // loop; src/config/audio.ts loops 0.5..(0.5 + LOOP_SECONDS) so AAC edge effects are never heard.
@@ -14,15 +15,15 @@
 import { writeFileSync } from 'node:fs'
 
 const SR = 44100
-const LOOP_SECONDS = 64
+const LOOP_SECONDS = 64 // 64 beats at 60 BPM
 const N = SR * LOOP_SECONDS
 const PAD = Math.round(SR * 0.5)
-const CHORD_SECONDS = 16
-const FADE_SECONDS = 8
+const CHORD_SECONDS = 8
 const TAU = Math.PI * 2
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12)
-const NOTE = { B1: 35, D2: 38, G2: 43, A2: 45, B2: 47, D3: 50, E3: 52, Fs3: 54, A3: 57, B3: 59, Cs4: 61, D4: 62, E4: 64, Fs4: 66, A4: 69, B4: 71, D5: 74, E5: 76, Fs5: 78 }
+const NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+const midi = (name) => 12 * (Number(name.slice(-1)) + 1) + NAMES[name[0]] // 'A4' -> 69
 
 // Deterministic PRNG so every render is byte-identical.
 let seed = 0x5eed1234
@@ -56,75 +57,99 @@ const windowGain = (t, total, fade) => {
   return 1
 }
 
-// --- Pad chords ----------------------------------------------------------------------------
-const chords = [
-  ['D2', 'A3', 'Cs4', 'E4', 'Fs4'], // Dmaj9
-  ['B1', 'Fs3', 'A3', 'D4', 'E4'], // Bm11
-  ['G2', 'D3', 'B3', 'Fs4', 'A4'], // Gmaj9
-  ['A2', 'E3', 'B3', 'E4', 'Fs4'], // A6sus2
-]
-
-chords.forEach((chord, index) => {
-  const total = CHORD_SECONDS + FADE_SECONDS
-  const start = index * CHORD_SECONDS - FADE_SECONDS / 2
-  chord.forEach((name, voice) => {
-    const f = hz(NOTE[name])
-    const isBass = voice === 0
-    const gain = isBass ? 0.13 : 0.085 * (f > 300 ? 0.8 : 1)
-    const pan = isBass ? 0 : [-0.35, 0.3, -0.15, 0.4][voice - 1]
-    const detune = isBass ? 0 : 0.0012 // ~2 cents; the quieter partner keeps beating shallow
-    const phase = [random() * TAU, random() * TAU, random() * TAU, random() * TAU]
-    const breath = TAU / (LOOP_SECONDS / 8) // slow amplitude breathing, 8 per loop
-    const breathPhase = random() * TAU
-    addEvent(start, total, (t) => {
-      const env = windowGain(t, total, FADE_SECONDS) * gain * (0.9 + 0.1 * Math.sin(breath * (start + t) + breathPhase))
-      const main = Math.sin(TAU * f * t + phase[0])
-      const a = isBass ? 0 : 0.3 * Math.sin(TAU * f * (1 - detune) * t + phase[1])
-      const b = isBass ? 0 : 0.3 * Math.sin(TAU * f * (1 + detune) * t + phase[2])
-      const warmth = isBass ? 0 : 0.08 * Math.sin(TAU * 2 * f * t + phase[3])
-      return [env * (main + a + warmth) * (1 - pan), env * (main + b + warmth) * (1 + pan)]
-    })
-  })
-})
-
-// --- Soft high notes -----------------------------------------------------------------------
-const melody = [
-  [2, 'Fs5', -0.3], [9.5, 'E5', 0.25],
-  [18, 'D5', 0.2], [25.5, 'B4', -0.25],
-  [34, 'D5', -0.2], [41.5, 'Fs5', 0.3],
-  [50, 'E5', 0.25], [57.5, 'B4', -0.3],
-]
-for (const [at, name, pan] of melody) {
-  const f = hz(NOTE[name])
-  const attack = 2.2
-  const hold = 1.2
-  const release = 5
-  const total = attack + hold + release
-  const phase = random() * TAU
-  addEvent(at, total, (t) => {
-    let env
-    if (t < attack) env = 0.5 - 0.5 * Math.cos(Math.PI * t / attack)
-    else if (t < attack + hold) env = 1
-    else env = 0.5 + 0.5 * Math.cos(Math.PI * (t - attack - hold) / release)
-    const s = 0.045 * env * (Math.sin(TAU * f * t + phase) + 0.04 * Math.sin(TAU * 2 * f * t))
+// --- Felt piano --------------------------------------------------------------------------------
+// Slightly inharmonic partials (string stiffness), each decaying faster the higher it is; a quick
+// "prompt" sound settles into a long after-sound; a second string a cent sharp gives the slow
+// shimmer of a real unison; a 14 ms hammer ramp keeps the attack soft, like felt over the hammers.
+function piano(at, name, velocity) {
+  const m = midi(name)
+  const f = hz(m)
+  const tau = Math.min(4.5, Math.max(1.4, 3.4 * (220 / f) ** 0.4))
+  const seconds = Math.min(11, tau * 4.6)
+  const pan = Math.max(-0.4, Math.min(0.4, (m - 62) / 40))
+  const darkness = 1.7 + 1.2 * (1 - velocity) // softer notes have fewer overtones
+  const partials = []
+  for (let n = 1; n <= 7; n++) {
+    const fn = f * n * Math.sqrt(1 + 0.00035 * n * n)
+    if (fn > 5000) break
+    partials.push({ w: TAU * fn, amp: 1 / n ** darkness, tau: tau / (1 + 0.7 * (n - 1)), phase: random() * TAU })
+  }
+  const unison = TAU * f * 1.0006
+  const unisonPhase = random() * TAU
+  const start = at + (random() - 0.5) * 0.03 // a human hand is never exactly on the grid
+  addEvent(start, seconds, (t) => {
+    const hammer = t < 0.014 ? 0.5 - 0.5 * Math.cos(Math.PI * t / 0.014) : 1
+    const damper = t > seconds - 0.4 ? 0.5 + 0.5 * Math.cos(Math.PI * (t - seconds + 0.4) / 0.4) : 1
+    let s = 0.4 * Math.exp(-t / tau) * Math.sin(unison * t + unisonPhase)
+    for (const p of partials) s += p.amp * Math.exp(-t / p.tau) * Math.sin(p.w * t + p.phase)
+    s *= 0.1 * velocity * hammer * damper * (0.45 + 0.55 * Math.exp(-t / 0.5))
     return [s * (1 - pan), s * (1 + pan)]
   })
 }
 
-// --- Air: periodic noise, low-passed, swelling twice per loop -----------------------------------
+// Chord: left-hand arpeggio notes (low to high) and pad voicing.
+const chords = [
+  { arp: ['F2', 'C3', 'A3', 'E4'], pad: ['F2', 'C3', 'E3', 'A3'] }, // Fmaj7
+  { arp: ['G2', 'D3', 'B3', 'E4'], pad: ['G2', 'D3', 'E3', 'B3'] }, // G6
+  { arp: ['E2', 'B2', 'G3', 'D4'], pad: ['E2', 'B2', 'D3', 'G3'] }, // Em7
+  { arp: ['A2', 'E3', 'G3', 'C4'], pad: ['A2', 'E3', 'G3', 'C4'] }, // Am7
+]
+const progression = [...chords, ...chords]
+
+// Left hand: a slow roll up the chord on beats 1-3, a softer echo on beats 5-7.
+const ROLL = [[0, 0, 0.5], [1, 1, 0.32], [2, 2, 0.34], [4, 3, 0.3], [5, 1, 0.26], [6, 2, 0.28]]
+progression.forEach((chord, index) => {
+  for (const [beat, note, velocity] of ROLL) piano(index * CHORD_SECONDS + beat, chord.arp[note], velocity)
+})
+
+// Right hand: sparse C-major pentatonic phrases (plus chord-tone B); the second pass answers the
+// first a little higher and comes to rest on C before the loop returns to Fmaj7.
+const melody = [
+  [0, 'E5'], [2, 'G5'], [3, 'A5'], [5, 'G5'],
+  [8, 'D5'], [10, 'B4'], [12, 'D5'],
+  [16, 'G5'], [18, 'E5'], [19, 'D5'], [20, 'E5'],
+  [24, 'C5'], [26, 'E5'], [28, 'A4'],
+  [32, 'A5'], [34, 'G5'], [35, 'E5'], [37, 'G5'],
+  [40, 'D5'], [42, 'G5'], [44, 'E5'],
+  [48, 'E5'], [50, 'D5'], [52, 'B4'],
+  [56, 'C5'], [58, 'E5'], [59, 'D5'], [60, 'C5'],
+]
+for (const [beat, name] of melody) piano(beat, name, 0.52 + 0.08 * random())
+
+// --- Warm pad: two detuned sines per voice, chords crossfading over 4 s -------------------------
+progression.forEach((chord, index) => {
+  const fade = 4
+  const total = CHORD_SECONDS + fade
+  const start = index * CHORD_SECONDS - fade / 2
+  chord.pad.forEach((name, voice) => {
+    const f = hz(midi(name))
+    const gain = voice === 0 ? 0.035 : 0.022
+    const pan = [0, -0.3, 0.3, -0.1][voice]
+    const p1 = random() * TAU, p2 = random() * TAU
+    addEvent(start, total, (t) => {
+      const env = windowGain(t, total, fade) * gain
+      const l = env * Math.sin(TAU * f * 0.999 * t + p1)
+      const r = env * Math.sin(TAU * f * 1.001 * t + p2)
+      return [l * (1 - pan), r * (1 + pan)]
+    })
+  })
+})
+
+// --- Rain: periodic noise band-passed to a soft hiss, breathing gently twice per loop ------------
 {
   const noise = Float64Array.from({ length: N }, () => random() * 2 - 1)
-  let y1 = 0, y2 = 0
-  const k = 1 - Math.exp(-TAU * 420 / SR)
+  let y1 = 0, y2 = 0, h = 0
+  const k = 1 - Math.exp(-TAU * 1800 / SR)
+  const kh = 1 - Math.exp(-TAU * 350 / SR)
   for (let pass = 0; pass < 2; pass++) {
     for (let i = 0; i < N; i++) {
       y1 += k * (noise[i] - y1)
       y2 += k * (y1 - y2)
+      h += kh * (y2 - h)
       if (pass === 1) {
-        const swell = 0.5 - 0.5 * Math.cos(TAU * i / (N / 2))
-        const v = 0.05 * y2 * (0.35 + 0.65 * swell)
+        const v = 0.03 * (y2 - h) * (0.85 + 0.15 * Math.cos(TAU * i / (N / 2)))
         left[i] += v
-        right[(i + 331) % N] += v
+        right[(i + 12347) % N] += v
       }
     }
   }
@@ -175,7 +200,7 @@ const highpass = (cutoff) => {
   const lp = lowpass(cutoff)
   return (x) => x - lp(x)
 }
-const chain = () => { const a = lowpass(2600), b = lowpass(5200), c = highpass(35); return (x) => c(b(a(x))) }
+const chain = () => { const a = lowpass(3200), b = lowpass(6400), c = highpass(35); return (x) => c(b(a(x))) }
 const masterL = chain()
 const masterR = chain()
 
@@ -186,16 +211,21 @@ for (let pass = 0; pass < 3; pass++) {
     const input = 0.015 * (left[i] + right[i])
     const wl = reverbL(input)
     const wr = reverbR(input)
-    const l = masterL(0.78 * left[i] + 0.55 * wl)
-    const r = masterR(0.78 * right[i] + 0.55 * wr)
+    const l = masterL(0.72 * left[i] + 0.62 * wl)
+    const r = masterR(0.72 * right[i] + 0.62 * wr)
     if (pass === 2) { outL[i] = l; outR[i] = r }
   }
 }
 
 // --- Normalise and write [last PAD of loop] + loop + [first PAD of loop] ------------------------
-let peak = 0
-for (let i = 0; i < N; i++) peak = Math.max(peak, Math.abs(outL[i]), Math.abs(outR[i]))
-const scale = 10 ** (-6 / 20) / peak // -6 dBFS peak; the engine applies the listening volume
+// Level is set by RMS so the loop sits near the previous loop's loudness, with a -1 dBFS peak cap.
+let peak = 0, power = 0
+for (let i = 0; i < N; i++) {
+  peak = Math.max(peak, Math.abs(outL[i]), Math.abs(outR[i]))
+  power += outL[i] ** 2 + outR[i] ** 2
+}
+const rms = Math.sqrt(power / (2 * N))
+const scale = Math.min(10 ** (-20 / 20) / rms, 10 ** (-1 / 20) / peak)
 
 const frames = N + 2 * PAD
 const data = Buffer.alloc(frames * 4)
@@ -213,4 +243,4 @@ header.write('data', 36); header.writeUInt32LE(data.length, 40)
 const target = process.argv[2]
 if (!target) { console.error('usage: node scripts/render-music-loop.mjs <out.wav>'); process.exit(1) }
 writeFileSync(target, Buffer.concat([header, data]))
-console.log(`wrote ${target}: ${(frames / SR).toFixed(2)} s, loop ${PAD / SR}..${(PAD + N) / SR} s`)
+console.log(`wrote ${target}: ${(frames / SR).toFixed(2)} s, loop ${PAD / SR}..${(PAD + N) / SR} s, peak ${(20 * Math.log10(peak * scale)).toFixed(1)} dBFS`)

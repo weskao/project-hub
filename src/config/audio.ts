@@ -1,10 +1,10 @@
 // Single place to change audio. Turn any `enabled` off and that sound/channel disappears;
 // a channel with nothing enabled is unavailable and its header button is not rendered.
 //
-// Still Water: original 64-second ambient loop, rendered by scripts/render-music-loop.mjs.
-// Four slow chords crossfade over 8 s with a few soft high notes; nothing has a percussive
-// attack, so the loop has no accents. Half a second of periodic padding on each side keeps
-// AAC edges outside the loop.
+// Morning Rain: original 64-second healing-piano loop, rendered by scripts/render-music-loop.mjs.
+// Soft felt piano at 60 BPM over Fmaj7-G6-Em7-Am7 with a warm pad, a faint rain bed and a long
+// reverb; no percussion or vocals. Half a second of periodic padding on each side keeps AAC
+// edges outside the loop.
 
 export type ToneType = 'sine' | 'triangle' | 'square' | 'sawtooth'
 
@@ -59,7 +59,7 @@ export const audioConfig: AudioConfig = {
     defaultOn: true,
     volume: 0.24,
     fadeMs: 1800,
-    src: 'audio/still-water.m4a',
+    src: 'audio/morning-rain.m4a',
     loopStart: 0.5,
     loopEnd: 64.5,
     icon: 'images/ui/ui-music.webp',
