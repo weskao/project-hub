@@ -13,6 +13,7 @@ A tab with zero visible projects disappears. Games always come first; unknown ca
 Other. Pure rules live in `src/catalog.ts`.
 
 - Add, edit, hide or re-categorise a project or tab → skill `hub-add-project`.
+- Refresh a listed project's artwork across the site, README and share preview → skill `hub-refresh-project-media`.
 - Change or switch off music and sound effects → skill `hub-audio`.
 - Publish → skill `hub-deploy`.
 

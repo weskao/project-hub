@@ -15,7 +15,7 @@ export default defineConfig({
   plugins: [vue(), {
     name: 'project-hub-social-card',
     transformIndexHtml() {
-      const image = './images/meta/project-hub-og.jpg'
+      const image = './images/meta/project-hub-og.jpg?v=2'
       return Object.entries({
         ...(canonical ? { 'og:url': canonical.href } : {}),
         'og:image': canonical ? new URL(image, canonical).href : image,

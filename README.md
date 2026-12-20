@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="public/images/meta/project-hub-og.jpg" alt="Project Hub 社群分享預覽，包含 Skyline Rush、Eclipse Survivors 和台灣選舉觀測站" width="800" />
+  <img src="public/images/meta/project-hub-og.jpg?v=2" alt="Project Hub 社群分享預覽，包含 Skyline Rush、Eclipse Survivors 的六位英雄和台灣選舉觀測站" width="800" />
 </p>
 
 ---

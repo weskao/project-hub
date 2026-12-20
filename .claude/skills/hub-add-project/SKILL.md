@@ -17,6 +17,8 @@ All data is in `src/config/`; components never need editing for content changes.
    cwebp -q 82 -resize 1280 720 src.png -o public/images/ice-blue/<id>-desktop.webp
    ```
    Crop to the target ratio first so `-resize` does not distort.
+   Use [hub-refresh-project-media](../hub-refresh-project-media/SKILL.md) to carry the artwork
+   change through the README and site share preview.
 2. **Record**: in `src/config/projects.ts`, copy an existing record and keep its shape: unique
    `id`, category, URLs, image paths relative without a leading slash (`images/ice-blue/<id>-desktop.webp`),
    `enabled: true`.
