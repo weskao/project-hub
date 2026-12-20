@@ -66,6 +66,11 @@ Project Hub 是單頁作品入口，將瀏覽器遊戲、個人網站和其他�
 
 Ice Blue 介面以深海軍藍為底，用冰藍描邊、切角和半透明面板呈現遊戲 HUD 的視覺風格。選中分頁以亮邊和暖色底線標示，遊戲卡片保留更大的封面空間。色彩、字體、間距和動態規則見 [設計規範](DESIGN.md)。
 
+### 響應式封面規則 / Responsive artwork
+
+- 個人檔案、儀表板等以原圖為準的精簡卡片，使用共用 `ProjectArtwork` 保持原比例與完整內容；圖片比例與畫框不符時，以接近原圖邊緣的共用底色 `--art-matte` 填滿整個畫框，不拉伸、裁掉內容或另外生成圖片。
+- Use the same artwork rule on desktop, tablet, phones and foldables in either orientation. Keep the existing responsive WebP variants and check both horizontal and vertical padding when adding an asset. Immersive game covers may still use `cover` with their device-specific framing.
+
 ## 本機開發
 
 使用 Vue 3、TypeScript、Vite、Vue I18n 與原生 CSS。需要 Node.js 24 和 npm。

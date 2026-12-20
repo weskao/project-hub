@@ -69,6 +69,7 @@
   --menu-surface: #0a1c2a;
   --card-image: linear-gradient(155deg, #1d2f45f0 0%, #121f30f5 48%, #0b1521fa 100%);
   --art-bg: linear-gradient(135deg, #16293f, #0b1524);
+  --art-matte: #0b121e; /* Shared dark edge of compact portraits and screenshots. */
   --art-sheen: linear-gradient(150deg, #cceaff16, transparent 30%, transparent 75%, #001c363b);
   --art-hatch: repeating-linear-gradient(135deg, #9ed7ff0f 0 1px, transparent 1px 12px);
   --header-glass: #080e18b8;
