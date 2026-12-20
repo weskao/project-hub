@@ -13,6 +13,7 @@ defineProps<{ project: Project; category: CategoryId; layout: CardLayout; eager?
     <span class="card__aura" aria-hidden="true" />
     <ProjectArtwork
       class="card__art"
+      :data-framing="project.framing"
       :images="project.images"
       :layout="layout"
       :alt="$t(`projects.${project.id}.imageAlt`)"
@@ -106,7 +107,11 @@ h3 {
   padding-top: var(--space-4);
 }
 
-.card--compact { --art-ratio: var(--art-ratio-compact); --art-fit: contain; }
+.card--compact {
+  --art-ratio: var(--art-ratio-compact);
+  --art-fit: contain;
+  --art-bg: var(--art-grid), var(--art-studio);
+}
 .card--compact h3 { font-size: var(--text-title-compact); }
 
 /* The card is laid out by the width of its list (the container set in App.vue), not the viewport. */

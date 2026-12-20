@@ -14,11 +14,15 @@ export type Project = {
   readonly version: string
   readonly secondary?: { readonly url: string; readonly enabled: boolean }
   readonly images: ProjectImages
+  readonly framing?: 'portrait' | 'screen'
   readonly tags: readonly string[]
 }
 
 const variant = (name: string, width: number, height: number): ImageVariant =>
   ({ src: `images/ice-blue/${name}.webp`, width, height })
+
+// Phone cards also have a wide frame, with room for both the map and results.
+const electionWide = variant('election-tablet', 960, 720)
 
 export const projects: readonly Project[] = [
   {
@@ -39,6 +43,7 @@ export const projects: readonly Project[] = [
     id: 'personal-profile', enabled: true, category: 'profile',
     url: 'https://weskao-profile.vercel.app/',
     version: versions['weskao/personl_profile'],
+    framing: 'portrait',
     images: { desktop: variant('profile-desktop', 960, 720), tablet: variant('profile-tablet', 640, 480), mobile: variant('profile-mobile', 480, 600) },
     tags: ['personal-site', 'portfolio'],
   },
@@ -47,7 +52,8 @@ export const projects: readonly Project[] = [
     url: 'https://weskao.github.io/taiwan-election-2026-dashboard/',
     version: versions['weskao/taiwan-election-2026-dashboard'],
     secondary: { url: 'https://github.com/weskao/taiwan-election-2026-dashboard', enabled: true },
-    images: { desktop: variant('election-desktop', 1280, 720), tablet: variant('election-tablet', 960, 720), mobile: variant('election-mobile', 480, 600) },
+    framing: 'screen',
+    images: { desktop: variant('election-desktop', 1280, 720), tablet: electionWide, mobile: electionWide },
     tags: ['data-viz', 'vue', 'pwa'],
   },
 ]

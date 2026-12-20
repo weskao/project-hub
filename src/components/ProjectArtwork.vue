@@ -65,4 +65,32 @@ img {
   transition: transform var(--dur-art) var(--ease-out);
 }
 .artwork__fallback { background: var(--art-hatch); }
+
+/* Size the subject against the actual frame, including when a filtered card spans the row. */
+[data-framing] {
+  container-type: size;
+  --art-bg: var(--art-grid), var(--art-light), var(--art-studio);
+}
+[data-framing] img {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+}
+[data-framing="portrait"] { --art-light: var(--portrait-light); }
+[data-framing="portrait"] img {
+  width: 200cqmin;
+  max-width: none;
+  height: 150cqmin;
+  mask-image: var(--portrait-fade);
+}
+[data-framing="screen"] { --art-light: var(--screen-light); }
+[data-framing="screen"] img {
+  /* Match the original dashboard inside the padded WebP variants. */
+  width: min(84cqw, 116cqh);
+  height: auto;
+  aspect-ratio: 1440 / 948;
+  object-fit: cover;
+  rotate: -4deg;
+  border-radius: var(--cut-sm);
+  box-shadow: var(--screen-shadow);
+}
 </style>
