@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="public/images/meta/project-hub-og.jpg?v=3" alt="Project Hub 社群分享預覽，包含 Wes 浮水印、Skyline Rush、Eclipse Survivors 的六位英雄和台灣選舉觀測站" width="800" />
+  <img src="public/images/meta/project-hub-og.jpg?v=4" alt="Project Hub 社群分享預覽，包含 Wes 浮水印、Skyline Rush、Eclipse Survivors 的六位英雄和台灣選舉觀測站" width="800" />
 </p>
 
 ---
