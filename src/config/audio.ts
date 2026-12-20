@@ -1,9 +1,10 @@
 // Single place to change audio. Turn any `enabled` off and that sound/channel disappears;
 // a channel with nothing enabled is unavailable and its header button is not rendered.
 //
-// Crystal Drift: original 64 BPM loop with glass bells and a soft stereo pad.
-// The 45-second arrangement wraps note and echo tails across the seam.
-// Half a second of periodic padding on each side keeps AAC edges outside the loop.
+// Morning Rain: original 64-second healing-piano loop, rendered by scripts/render-music-loop.mjs.
+// Soft felt piano at 60 BPM over Fmaj7-G6-Em7-Am7 with a warm pad, a faint rain bed and a long
+// reverb; no percussion or vocals. Half a second of periodic padding on each side keeps AAC
+// edges outside the loop.
 
 export type ToneType = 'sine' | 'triangle' | 'square' | 'sawtooth'
 
@@ -57,10 +58,10 @@ export const audioConfig: AudioConfig = {
     enabled: true,
     defaultOn: true,
     volume: 0.24,
-    fadeMs: 680,
-    src: 'audio/crystal-drift.m4a',
+    fadeMs: 1800,
+    src: 'audio/morning-rain.m4a',
     loopStart: 0.5,
-    loopEnd: 45.5,
+    loopEnd: 64.5,
     icon: 'images/ui/ui-music.webp',
   },
   sfx: {

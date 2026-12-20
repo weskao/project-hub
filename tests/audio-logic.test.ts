@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { audioConfig, sfxNames } from '../src/config/audio.ts'
 import type { AudioConfig } from '../src/config/audio.ts'
 import {
@@ -28,6 +29,27 @@ test('default config: both audio channels are available and enabled', () => {
 test('config uses a relative music path and has all four sounds', () => {
   assert.ok(!audioConfig.music.src.startsWith('/'))
   assert.deepEqual(Object.keys(audioConfig.sfx.sounds).sort(), [...sfxNames].sort())
+})
+
+/** Duration in seconds from the MP4 `mvhd` box of a local file under public/. */
+const mp4Seconds = (src: string): number => {
+  const file = readFileSync(new URL('../public/' + src, import.meta.url))
+  const at = file.indexOf('mvhd')
+  assert.ok(at > 0, `${src} has an mvhd box`)
+  const version = file[at + 4]
+  const timescale = version === 1 ? file.readUInt32BE(at + 24) : file.readUInt32BE(at + 16)
+  const duration = version === 1 ? Number(file.readBigUInt64BE(at + 28)) : file.readUInt32BE(at + 20)
+  return duration / timescale
+}
+
+test('music loop file exists, stays small and holds the loop window plus edge padding', () => {
+  const { src, loopStart, loopEnd } = audioConfig.music
+  assert.ok(readFileSync(new URL('../public/' + src, import.meta.url)).length < 800_000, 'music file under 800 KB')
+  assert.ok(Math.abs(mp4Seconds(src) - (loopEnd + loopStart)) < 0.1, 'file = padding + loop + padding')
+})
+
+test('music fades in and out gently, never with an abrupt start', () => {
+  assert.ok(audioConfig.music.fadeMs >= 1500)
 })
 
 test('master switch off makes both channels unavailable', () => {
