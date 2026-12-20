@@ -42,18 +42,18 @@ Project Hub 是單頁作品入口，將瀏覽器遊戲、個人網站和其他�
 ### 繁體中文
 
 <p align="center">
-  <a href="docs/screenshots/desktop.webp"><img src="docs/screenshots/desktop.webp" alt="繁體中文桌面版，橫向並排顯示遊戲卡片" width="72%"></a>
-  <a href="docs/screenshots/mobile.webp"><img src="docs/screenshots/mobile.webp" alt="繁體中文手機版，分頁與搜尋位於單欄作品列表上方" width="22%"></a>
+  <a href="docs/screenshots/desktop.webp?v=2"><img src="docs/screenshots/desktop.webp?v=2" alt="繁體中文桌面版，橫向並排顯示遊戲卡片" width="72%"></a>
+  <a href="docs/screenshots/mobile.webp?v=2"><img src="docs/screenshots/mobile.webp?v=2" alt="繁體中文手機版，搜尋 Eclipse 後顯示新版 Eclipse Survivors 直式封面" width="22%"></a>
 </p>
 
 ### English
 
 <p align="center">
-  <a href="docs/screenshots/desktop-en.webp"><img src="docs/screenshots/desktop-en.webp" alt="English desktop overview with Games, Profile, and Other sections" width="72%"></a>
-  <a href="docs/screenshots/mobile-en.webp"><img src="docs/screenshots/mobile-en.webp" alt="English mobile overview with category buttons and search above the first game card" width="22%"></a>
+  <a href="docs/screenshots/desktop-en.webp?v=2"><img src="docs/screenshots/desktop-en.webp?v=2" alt="English desktop overview with Games, Profile, and Other sections" width="72%"></a>
+  <a href="docs/screenshots/mobile-en.webp?v=2"><img src="docs/screenshots/mobile-en.webp?v=2" alt="English mobile view filtered to Eclipse Survivors, showing its new portrait cover" width="22%"></a>
 </p>
 
-截圖由 Playwright Chromium 擷取本機的正式建置預覽。桌面圖呈現 1440px 寬的完整頁面，手機圖呈現 390px 寬的頁首到第一張作品卡片。點擊圖片可查看原尺寸。
+截圖由 Playwright Chromium 擷取本機的正式建置預覽。桌面圖呈現 1440px 寬的完整頁面，手機圖呈現 390px 寬的 Eclipse 搜尋結果與直式封面。點擊圖片可查看原尺寸。
 
 ## 功能
 
