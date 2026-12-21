@@ -466,6 +466,46 @@ test('header controls keep breathing room above and below the row', async ({ pag
   expect(header.y + header.height - (tools.y + tools.height)).toBeGreaterThanOrEqual(8)
 })
 
+test('the locale options stay aligned below their trigger through page scroll', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: '語言' })
+  await trigger.press('Enter')
+  const geometry = () => trigger.evaluate((button: HTMLButtonElement) => {
+    const menu = button.popoverTargetElement!
+    const first = menu.querySelector<HTMLElement>('.locale__option')!
+    const anchor = button.getBoundingClientRect()
+    const outer = menu.getBoundingClientRect()
+    const item = first.getBoundingClientRect()
+    const style = getComputedStyle(menu)
+    const gap = parseFloat(style.getPropertyValue('--space-2')) * parseFloat(getComputedStyle(document.documentElement).fontSize)
+    return {
+      gap: outer.top - anchor.bottom,
+      gapToken: gap,
+      faceRight: item.right,
+      anchorRight: anchor.right,
+      left: outer.left,
+      right: outer.right,
+      width: innerWidth,
+      scroll: scrollY,
+    }
+  })
+  const before = await geometry()
+  expect(before.gap).toBeCloseTo(before.gapToken, 0)
+  expect(before.faceRight).toBeCloseTo(before.anchorRight, 0)
+  expect(before.left).toBeGreaterThanOrEqual(0)
+  expect(before.right).toBeLessThanOrEqual(before.width)
+  for (const offset of [48, 16, 0]) {
+    await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), offset)
+    await expect.poll(async () => {
+      const actual = await geometry()
+      return [actual.scroll, Math.round(actual.gap), Math.round(actual.faceRight - actual.anchorRight)]
+    }).toEqual([offset, Math.round(before.gap), 0])
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#locale-menu')).toBeHidden()
+})
+
 test('the locale dropdown animates both ways and respects reduced motion', async ({ page }) => {
   await page.goto('/')
   const trigger = page.getByRole('button', { name: '語言' })
