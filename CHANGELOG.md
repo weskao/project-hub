@@ -1,3 +1,18 @@
+## [0.7.1] - 2026-12-21
+
+### 🐛 Bug Fixes
+
+- Keep the locale dropdown anchored while scrolling
+- **ui:** Left-align the locale dropdown with its trigger
+- **ui:** Hide the dropdown scrollbar
+
+### 🧪 Testing
+
+- **ui:** Allow the locale menu to shift inside narrow viewports
+
+### ⚙️ Miscellaneous Tasks
+
+- **catalog:** Refresh project release versions
 ## [0.7.0] - 2026-12-20
 
 ### 🚀 Features
