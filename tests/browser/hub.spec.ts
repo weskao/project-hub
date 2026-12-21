@@ -466,7 +466,7 @@ test('header controls keep breathing room above and below the row', async ({ pag
   expect(header.y + header.height - (tools.y + tools.height)).toBeGreaterThanOrEqual(8)
 })
 
-test('the locale options stay aligned below their trigger through page scroll', async ({ page }) => {
+test('the locale options open left-aligned below their trigger through page scroll', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const trigger = page.getByRole('button', { name: '語言' })
@@ -482,8 +482,8 @@ test('the locale options stay aligned below their trigger through page scroll', 
     return {
       gap: outer.top - anchor.bottom,
       gapToken: gap,
-      faceRight: item.right,
-      anchorRight: anchor.right,
+      faceLeft: item.left,
+      anchorLeft: anchor.left,
       left: outer.left,
       right: outer.right,
       width: innerWidth,
@@ -492,18 +492,44 @@ test('the locale options stay aligned below their trigger through page scroll', 
   })
   const before = await geometry()
   expect(before.gap).toBeCloseTo(before.gapToken, 0)
-  expect(before.faceRight).toBeCloseTo(before.anchorRight, 0)
+  // Menus drop from the trigger's leading edge, like most site dropdowns.
+  expect(before.faceLeft).toBeCloseTo(before.anchorLeft, 0)
   expect(before.left).toBeGreaterThanOrEqual(0)
   expect(before.right).toBeLessThanOrEqual(before.width)
   for (const offset of [48, 16, 0]) {
     await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), offset)
     await expect.poll(async () => {
       const actual = await geometry()
-      return [actual.scroll, Math.round(actual.gap), Math.round(actual.faceRight - actual.anchorRight)]
+      return [actual.scroll, Math.round(actual.gap), Math.round(actual.faceLeft - actual.anchorLeft)]
     }).toEqual([offset, Math.round(before.gap), 0])
   }
   await page.keyboard.press('Escape')
   await expect(page.locator('#locale-menu')).toBeHidden()
+})
+
+test('a locale trigger at the header edge shifts its menu back inside the viewport', async ({ page }) => {
+  const source = readFileSync(new URL('../../src/config/site.ts', import.meta.url), 'utf8')
+  const edited = source.replace("url: 'https://github.com/weskao', enabled: true", "url: 'https://github.com/weskao', enabled: false")
+    .replace(/\} as const[\s\S]*$/, '}')
+  expect(edited).toContain('enabled: false')
+  await overrideConfig(page, 'site.ts', edited)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: '語言' })
+  await trigger.press('Enter')
+  const menu = page.locator('#locale-menu')
+  await expect(menu).toBeVisible()
+  const [triggerBox, menuBox, faceBox, width] = await Promise.all([
+    trigger.boundingBox(), menu.boundingBox(), menu.locator('.locale__option').first().boundingBox(),
+    page.evaluate(() => innerWidth),
+  ])
+  expect(menuBox!.x).toBeGreaterThanOrEqual(0)
+  expect(menuBox!.x + menuBox!.width).toBeLessThanOrEqual(width)
+  // Never past the trigger's leading edge, and never overhanging the viewport.
+  expect(faceBox!.x).toBeLessThanOrEqual(triggerBox!.x + 0.5)
+  expect(await noOverflow(page)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
 })
 
 test('the locale dropdown animates both ways and respects reduced motion', async ({ page }) => {

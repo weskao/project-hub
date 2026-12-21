@@ -14,9 +14,9 @@ let triggerSize: ResizeObserver | undefined
 
 function positionMenu() {
   if (!trigger || !menu.value) return
-  const { bottom, right } = trigger.getBoundingClientRect()
+  const { bottom, left } = trigger.getBoundingClientRect()
   menu.value.style.setProperty('--locale-trigger-bottom', `${bottom}px`)
-  menu.value.style.setProperty('--locale-trigger-right', `${right}px`)
+  menu.value.style.setProperty('--locale-trigger-left', `${left}px`)
 }
 
 function stopTracking() {
@@ -142,10 +142,11 @@ function selectLanguage(code: Locale) {
   position: fixed;
   inset: auto;
   top: var(--menu-top);
-  /* Align the option faces, not the transparent gutter reserved for their glow. */
+  /* Drop from the trigger's leading edge, aligning the option faces rather than the
+     transparent glow gutter; near the viewport edge, shift back inside instead of overflowing. */
   left: clamp(
     var(--menu-left),
-    calc(var(--locale-trigger-right, 0px) + var(--dropdown-glow-gutter) - var(--menu-width)),
+    calc(var(--locale-trigger-left, 0px) - var(--dropdown-glow-gutter)),
     calc(100vw - var(--menu-right) - var(--menu-width))
   );
   inline-size: var(--menu-width);
