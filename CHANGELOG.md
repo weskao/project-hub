@@ -1,3 +1,32 @@
+## [0.7.0] - 2026-12-20
+
+### 🚀 Features
+
+- **catalog:** Refresh eclipse survivors artwork
+- **media:** Refresh share art and add update skill
+- **audio:** Replace background music with a calmer Still Water loop
+- **audio:** Swap bgm for morning rain piano loop
+
+### 🐛 Bug Fixes
+
+- **media:** Make the wes watermark readable
+- **media:** Balance original watermark and tablet
+- **ui:** Blend compact artwork across responsive frames
+- **ui:** Fill compact artwork with blurred edges
+- **ui:** Remove hard edges from compact artwork
+
+### 📚 Documentation
+
+- Document project card artwork rules
+
+### 🎨 Styling
+
+- Reduce card image overlay opacity
+
+### ⚙️ Miscellaneous Tasks
+
+- **release:** Publish to pages and vercel
+- **catalog:** Refresh project release versions
 ## [0.6.0] - 2026-12-15
 
 ### 🚀 Features
