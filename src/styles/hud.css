@@ -193,11 +193,14 @@
   max-block-size: inherit;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Still scrollable by wheel, touch and keyboard, but no scrollbar breaks the HUD silhouette. */
+  scrollbar-width: none;
   /* The clip viewport is for reveal motion, not for cutting the settled HUD glow. */
   padding: var(--dropdown-glow-gutter);
   transform: translateY(-100%);
   transition: transform var(--menu-duration) var(--ease-out);
 }
+.hud-dropdown-menu__items::-webkit-scrollbar { display: none; }
 .hud-dropdown-menu:popover-open > .hud-dropdown-menu__items {
   transform: translateY(0);
 }

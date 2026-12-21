@@ -87,6 +87,9 @@ stay at or under 10% opacity so those numbers hold.
   shared glow gutter so the settled shadow is not visibly cut off by a rectangular clip. A fixed clipping viewport reveals the full-size items by sliding
   them downward from the top on opening and retracting them upward on closing, without scaling
   or shifting the trigger. Use the shared state/press durations and honor reduced motion.
+  The menu opens below its trigger with the option faces aligned to the trigger's left edge;
+  near the viewport edge it shifts back inside rather than overflowing. When space is short the
+  option list scrolls without drawing a scrollbar.
 - **Icons** are optional raster files named in the config. A missing icon leaves text only.
   Small glyphs (search, outbound arrow) are drawn in CSS or text. No SVG assets, no icon package.
 

@@ -354,6 +354,11 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(languageMenu).toHaveCSS('border-top-width', '0px')
   await expect(languageMenu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await expect(languageMenu).toHaveCSS('box-shadow', 'none')
+  // The option list still scrolls when space is short, but draws no scrollbar.
+  const optionList = languageMenu.locator('.hud-dropdown-menu__items')
+  await expect(optionList).toHaveCSS('overflow-y', 'auto')
+  await expect(optionList).toHaveCSS('scrollbar-width', 'none')
+  expect(await optionList.evaluate(el => el.offsetWidth - el.clientWidth)).toBe(0)
   expect(await languageMenu.evaluate(el => ['::before', '::after'].map(pseudo => getComputedStyle(el, pseudo).content))).toEqual(['none', 'none'])
   const menu = (await languageMenu.boundingBox())!
   const [triggerBox, englishBox, chineseBox] = await Promise.all([
@@ -464,6 +469,77 @@ test('header controls keep breathing room above and below the row', async ({ pag
   const tools = (await page.locator('.header-tools').boundingBox())!
   expect(tools.y - header.y).toBeGreaterThanOrEqual(8)
   expect(header.y + header.height - (tools.y + tools.height)).toBeGreaterThanOrEqual(8)
+})
+
+test('the locale options open left-aligned below their trigger through page scroll', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: '語言' })
+  await trigger.press('Enter')
+  const geometry = () => trigger.evaluate((button: HTMLButtonElement) => {
+    const menu = button.popoverTargetElement!
+    const first = menu.querySelector<HTMLElement>('.locale__option')!
+    const anchor = button.getBoundingClientRect()
+    const outer = menu.getBoundingClientRect()
+    const item = first.getBoundingClientRect()
+    const style = getComputedStyle(menu)
+    const gap = parseFloat(style.getPropertyValue('--space-2')) * parseFloat(getComputedStyle(document.documentElement).fontSize)
+    // The menu may not pass the header's right gutter; at that edge it shifts left instead.
+    const bar = document.querySelector<HTMLElement>('.site-header__bar')!
+    const rightLimit = innerWidth - parseFloat(getComputedStyle(bar).paddingRight)
+    return {
+      gap: outer.top - anchor.bottom,
+      gapToken: gap,
+      faceLeft: item.left,
+      anchorLeft: anchor.left,
+      expectedFaceLeft: Math.min(anchor.left, rightLimit - outer.width + (item.left - outer.left)),
+      left: outer.left,
+      right: outer.right,
+      width: innerWidth,
+      scroll: scrollY,
+    }
+  })
+  const before = await geometry()
+  expect(before.gap).toBeCloseTo(before.gapToken, 0)
+  // Menus drop from the trigger's leading edge, like most site dropdowns.
+  expect(before.faceLeft).toBeCloseTo(before.expectedFaceLeft, 0)
+  if (before.width >= 390) expect(before.faceLeft).toBeCloseTo(before.anchorLeft, 0)
+  expect(before.left).toBeGreaterThanOrEqual(0)
+  expect(before.right).toBeLessThanOrEqual(before.width)
+  for (const offset of [48, 16, 0]) {
+    await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), offset)
+    await expect.poll(async () => {
+      const actual = await geometry()
+      return [actual.scroll, Math.round(actual.gap), Math.round(actual.faceLeft - actual.expectedFaceLeft)]
+    }).toEqual([offset, Math.round(before.gap), 0])
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#locale-menu')).toBeHidden()
+})
+
+test('a locale trigger at the header edge shifts its menu back inside the viewport', async ({ page }) => {
+  const source = readFileSync(new URL('../../src/config/site.ts', import.meta.url), 'utf8')
+  const edited = source.replace("url: 'https://github.com/weskao', enabled: true", "url: 'https://github.com/weskao', enabled: false")
+    .replace(/\} as const[\s\S]*$/, '}')
+  expect(edited).toContain('enabled: false')
+  await overrideConfig(page, 'site.ts', edited)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: '語言' })
+  await trigger.press('Enter')
+  const menu = page.locator('#locale-menu')
+  await expect(menu).toBeVisible()
+  const [triggerBox, menuBox, faceBox, width] = await Promise.all([
+    trigger.boundingBox(), menu.boundingBox(), menu.locator('.locale__option').first().boundingBox(),
+    page.evaluate(() => innerWidth),
+  ])
+  expect(menuBox!.x).toBeGreaterThanOrEqual(0)
+  expect(menuBox!.x + menuBox!.width).toBeLessThanOrEqual(width)
+  // Never past the trigger's leading edge, and never overhanging the viewport.
+  expect(faceBox!.x).toBeLessThanOrEqual(triggerBox!.x + 0.5)
+  expect(await noOverflow(page)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
 })
 
 test('the locale dropdown animates both ways and respects reduced motion', async ({ page }) => {
