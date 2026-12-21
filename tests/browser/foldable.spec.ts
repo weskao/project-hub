@@ -23,6 +23,17 @@ test('two side-by-side viewport segments keep controls and cards clear of the hi
     return left >= 350 || right <= 330 ? [] : [element.textContent?.trim()]
   }))).toEqual([])
 
+  const locale = page.getByRole('button', { name: '語言' })
+  await locale.press('Enter')
+  const menu = page.getByRole('group', { name: '語言' })
+  const menuBox = (await menu.boundingBox())!
+  const triggerBox = (await locale.boundingBox())!
+  expect(menuBox.x).toBeGreaterThanOrEqual(350)
+  expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(720)
+  expect(menuBox.y - (triggerBox.y + triggerBox.height)).toBeCloseTo(8, 0)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+
   const gameCards = page.locator('#games article')
   expect((await gameCards.nth(0).boundingBox())!.x).toBeLessThan(330)
   expect((await gameCards.nth(1).boundingBox())!.x).toBeGreaterThan(350)
