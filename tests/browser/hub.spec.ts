@@ -479,11 +479,15 @@ test('the locale options open left-aligned below their trigger through page scro
     const item = first.getBoundingClientRect()
     const style = getComputedStyle(menu)
     const gap = parseFloat(style.getPropertyValue('--space-2')) * parseFloat(getComputedStyle(document.documentElement).fontSize)
+    // The menu may not pass the header's right gutter; at that edge it shifts left instead.
+    const bar = document.querySelector<HTMLElement>('.site-header__bar')!
+    const rightLimit = innerWidth - parseFloat(getComputedStyle(bar).paddingRight)
     return {
       gap: outer.top - anchor.bottom,
       gapToken: gap,
       faceLeft: item.left,
       anchorLeft: anchor.left,
+      expectedFaceLeft: Math.min(anchor.left, rightLimit - outer.width + (item.left - outer.left)),
       left: outer.left,
       right: outer.right,
       width: innerWidth,
@@ -493,14 +497,15 @@ test('the locale options open left-aligned below their trigger through page scro
   const before = await geometry()
   expect(before.gap).toBeCloseTo(before.gapToken, 0)
   // Menus drop from the trigger's leading edge, like most site dropdowns.
-  expect(before.faceLeft).toBeCloseTo(before.anchorLeft, 0)
+  expect(before.faceLeft).toBeCloseTo(before.expectedFaceLeft, 0)
+  if (before.width >= 390) expect(before.faceLeft).toBeCloseTo(before.anchorLeft, 0)
   expect(before.left).toBeGreaterThanOrEqual(0)
   expect(before.right).toBeLessThanOrEqual(before.width)
   for (const offset of [48, 16, 0]) {
     await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), offset)
     await expect.poll(async () => {
       const actual = await geometry()
-      return [actual.scroll, Math.round(actual.gap), Math.round(actual.faceLeft - actual.anchorLeft)]
+      return [actual.scroll, Math.round(actual.gap), Math.round(actual.faceLeft - actual.expectedFaceLeft)]
     }).toEqual([offset, Math.round(before.gap), 0])
   }
   await page.keyboard.press('Escape')
