@@ -354,6 +354,11 @@ test('the locale switch changes text, title and lang, and is remembered', async 
   await expect(languageMenu).toHaveCSS('border-top-width', '0px')
   await expect(languageMenu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await expect(languageMenu).toHaveCSS('box-shadow', 'none')
+  // The option list still scrolls when space is short, but draws no scrollbar.
+  const optionList = languageMenu.locator('.hud-dropdown-menu__items')
+  await expect(optionList).toHaveCSS('overflow-y', 'auto')
+  await expect(optionList).toHaveCSS('scrollbar-width', 'none')
+  expect(await optionList.evaluate(el => el.offsetWidth - el.clientWidth)).toBe(0)
   expect(await languageMenu.evaluate(el => ['::before', '::after'].map(pseudo => getComputedStyle(el, pseudo).content))).toEqual(['none', 'none'])
   const menu = (await languageMenu.boundingBox())!
   const [triggerBox, englishBox, chineseBox] = await Promise.all([
