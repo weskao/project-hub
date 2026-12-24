@@ -107,7 +107,7 @@ make verify
 
 新增作品時，在作品設定新增一筆紀錄、在兩份語系補上文案，並將各尺寸的 WebP 放進 `public/images/`。設定中的素材路徑使用 `images/…` 這類相對路徑，以便網站在子路徑下正確載入。結構和元件分工見 [專案架構](ARCHITECTURE.md)。
 
-作品卡片的版本來自 `src/config/project-versions.json`。具備來源儲存庫讀取權限的 GitHub CLI 可執行 `npm run versions:sync`，全部查詢成功後才會寫入版本表。`Refresh project versions` workflow 可手動執行，也會從預設分支排程於台北時間 07:27 檢查，私有來源的讀取權限由 Actions secret `PROJECT_RELEASES_TOKEN` 提供。
+作品卡片的版本來自 `src/config/project-versions.json`。具備來源儲存庫讀取權限的 GitHub CLI 可執行 `npm run versions:sync`，全部查詢成功後才會寫入版本表。`Refresh project versions` workflow 可手動執行，也會從預設分支排程於台北時間 07:27 檢查，公開來源會獨立查詢；私有來源的讀取權限由 Actions secret `PROJECT_RELEASES_TOKEN` 提供。沒有此憑證時保留已確認的私有版本，並在工作摘要標示部分更新；任何已執行的查詢失敗都不會寫入版本表。排程更新只提交分支，網站仍依正式發布流程部署。
 
 ## CI 與部署
 

@@ -27,11 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PROJECT_RELEASES_TOKEN }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo '::warning::PROJECT_RELEASES_TOKEN is required to read the private project releases.'
-            exit 0
-          fi
-          npm run versions:sync
+          npm run versions:sync -- --scheduled
           if ! git diff --quiet -- src/config/project-versions.json; then
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
